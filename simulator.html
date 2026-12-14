@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="assets/images/logo.png">
+  <title>CRG Fire Protection — Interactive Equipment Training & Demo Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Top Brand & Navigation Header -->
+  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-4 py-3 sm:px-6 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <img src="assets/images/logo.png" alt="CRG Fire Protection logo" class="h-12 w-auto shrink-0">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-black tracking-tight text-white">CRG FIRE PROTECTION PRODUCT TRADING</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Interactive Lab</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">Step-by-Step Fire Safety Equipment Demonstration & Hands-On Simulator</p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex items-center gap-2">
+        <a href="index.html#products" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">← Back to website</a>
+        <button id="audioToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+          <span id="audioIcon">🔊</span>
+          <span id="audioText">Sound On</span>
+        </button>
+        <button id="globalResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+          <span>↺</span>
+          <span>Reset Module</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Module Selector Tabs -->
+    <nav class="max-w-7xl mx-auto mt-3 grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <button data-module="0" class="module-tab flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0">1</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">Fire Extinguishers</div>
+          <div class="text-[10px] opacity-75 truncate">P.A.S.S. 4-Type Demo</div>
+        </div>
+      </button>
+
+      <button data-module="1" class="module-tab flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0">2</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">Smoke Detector</div>
+          <div class="text-[10px] opacity-75 truncate">Drag Smoke & Red LED Alarm</div>
+        </div>
+      </button>
+
+      <button data-module="2" class="module-tab flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0">3</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">Emergency Light</div>
+          <div class="text-[10px] opacity-75 truncate">Trip Breaker Auto-Backup</div>
+        </div>
+      </button>
+
+      <button data-module="3" class="module-tab flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0">4</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">Alarm Bell & Call Point</div>
+          <div class="text-[10px] opacity-75 truncate">Press Button & Shake Bell</div>
+        </div>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+    <!-- Left / Primary Interactive Canvas Stage (8 Columns) -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <!-- Module 1 Sub-bar: Extinguisher Type Selector & PASS Step Pills -->
+      <div id="extSubControls" class="flex flex-col gap-2">
+        <!-- 4 Tornado Models Selector -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/90 p-2 rounded-2xl border border-slate-800">
+          <button data-ext="hfc" class="ext-type-btn p-2 rounded-xl border text-left transition flex items-center gap-2">
+            <span class="w-3.5 h-8 rounded-full bg-emerald-500 border border-emerald-300/40 shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">HFC-236fa</div>
+              <div class="text-[10px] opacity-80 truncate">Green · White Liquid</div>
+            </div>
+          </button>
+
+          <button data-ext="dry" class="ext-type-btn p-2 rounded-xl border text-left transition flex items-center gap-2">
+            <span class="w-3.5 h-8 rounded-full bg-red-600 border border-red-300/40 shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">Dry Chemical</div>
+              <div class="text-[10px] opacity-80 truncate">Red · ABC Powder</div>
+            </div>
+          </button>
+
+          <button data-ext="afff" class="ext-type-btn p-2 rounded-xl border text-left transition flex items-center gap-2">
+            <span class="w-3.5 h-8 rounded-full bg-blue-600 border border-blue-300/40 shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">AFFF Foam</div>
+              <div class="text-[10px] opacity-80 truncate">Blue · Foam Liquid</div>
+            </div>
+          </button>
+
+          <button data-ext="wet" class="ext-type-btn p-2 rounded-xl border text-left transition flex items-center gap-2">
+            <span class="w-3.5 h-8 rounded-full bg-slate-300 border border-white shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">Wet Chemical</div>
+              <div class="text-[10px] opacity-80 truncate">Silver · White Liquid</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- P.A.S.S. Step Progress Strip -->
+        <div class="grid grid-cols-4 gap-2 bg-slate-900/90 p-2 rounded-2xl border border-slate-800">
+          <div data-pass-pill="0" class="pass-pill flex items-center gap-2 p-2 rounded-xl border transition">
+            <span class="w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0">P</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold truncate">Pull Pin</div>
+              <div class="text-[9px] opacity-75 truncate hidden sm:block">Break yellow seal</div>
+            </div>
+          </div>
+          <div data-pass-pill="1" class="pass-pill flex items-center gap-2 p-2 rounded-xl border transition">
+            <span class="w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0">A</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold truncate">Aim Base</div>
+              <div class="text-[9px] opacity-75 truncate hidden sm:block">Target base of fire</div>
+            </div>
+          </div>
+          <div data-pass-pill="2" class="pass-pill flex items-center gap-2 p-2 rounded-xl border transition">
+            <span class="w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0">S</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold truncate">Squeeze</div>
+              <div class="text-[9px] opacity-75 truncate hidden sm:block">Press top lever</div>
+            </div>
+          </div>
+          <div data-pass-pill="3" class="pass-pill flex items-center gap-2 p-2 rounded-xl border transition">
+            <span class="w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0">S</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold truncate">Sweep</div>
+              <div class="text-[9px] opacity-75 truncate hidden sm:block">Side to side</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Container -->
+      <div id="canvasContainer" class="relative w-full h-[460px] sm:h-[530px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-2xl">
+        <canvas id="mainCanvas"></canvas>
+
+        <!-- Top Instruction HUD Banner -->
+        <div class="absolute top-3 left-3 right-3 pointer-events-none flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 px-3.5 py-2.5 rounded-xl shadow-lg">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="hudBadge" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs shrink-0">STEP 1</span>
+            <div class="min-w-0">
+              <h2 id="hudTitle" class="text-xs sm:text-sm font-extrabold text-white truncate">Pull the Yellow Safety Pin</h2>
+              <p id="hudSubtitle" class="text-[11px] text-slate-300 truncate">Click or drag the yellow ring pin to break the tamper seal.</p>
+            </div>
+          </div>
+          <div id="hudStatusTag" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 border border-amber-500/30 self-start sm:self-center shrink-0">
+            Interactive
+          </div>
+        </div>
+
+        <!-- Bottom Action & Telemetry Bar inside Canvas -->
+        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <!-- Left Telemetry Pill -->
+          <div id="telemetryBox" class="flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-md border border-slate-800 px-3 py-1.5 rounded-xl pointer-events-auto">
+            <span id="telemetryLabel" class="text-[11px] font-semibold text-slate-400">Fire Intensity:</span>
+            <div id="telemetryBarWrap" class="w-24 sm:w-32 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="telemetryBar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <span id="telemetryValue" class="text-xs font-extrabold text-orange-400">100%</span>
+          </div>
+
+          <!-- Right Interactive Helper Buttons (Touch & Demo Friendly) -->
+          <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="autoDemoStepBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold shadow-lg transition">
+              ▶ Auto-Demo Step
+            </button>
+            <button id="primaryActionBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold shadow-lg transition">
+              Pull Pin
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right / Sidebar Column: Equipment Spec & Step-by-Step Guide (4 Columns) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Active Equipment Specification Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Equipment Specifications</span>
+            <h3 id="specTitle" class="text-sm font-extrabold text-white mt-0.5">Tornado HFC-236fa Clean Agent</h3>
+          </div>
+          <span id="specStatusPill" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+            Ready
+          </span>
+        </div>
+
+        <div id="specGrid" class="grid grid-cols-2 gap-2 text-xs">
+          <!-- Dynamically populated per module/extinguisher -->
+        </div>
+      </div>
+
+      <!-- Step-by-Step Procedure & Training Notes -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col justify-between space-y-3">
+        <div class="space-y-2.5">
+          <h3 id="guideHeading" class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Step-by-Step Operation</h3>
+          <div id="guideStepsList" class="space-y-2">
+            <!-- Dynamically populated per module -->
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+          <span>CRG Fire Protection Training Suite</span>
+          <span class="text-emerald-400 font-semibold">Interactive Demo</span>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * CRG FIRE PROTECTION PRODUCT TRADING — INTERACTIVE EQUIPMENT SIMULATOR
+     * Self-Contained Canvas Rendering + Physics Particles + Web Audio Synthesizer
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND EFFECTS ENGINE
+    // =========================================================================
+    class SoundSystem {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.sprayNode = null;
+        this.sprayGain = null;
+        this.smokeAlarmTimer = null;
+        this.bellTimer = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) this.stopAllContinuous();
+        return this.enabled;
+      }
+
+      stopAllContinuous() {
+        this.stopSpray();
+        this.stopSmokeAlarm();
+        this.stopBellAlarm();
+      }
+
+      // Metallic pin snap
+      playPinPull() {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.08);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+
+        const ring = this.ctx.createOscillator();
+        const rGain = this.ctx.createGain();
+        ring.type = 'sine';
+        ring.frequency.setValueAtTime(1850, now + 0.05);
+        ring.frequency.exponentialRampToValueAtTime(2600, now + 0.22);
+        rGain.gain.setValueAtTime(0.18, now + 0.05);
+        rGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        ring.connect(rGain);
+        rGain.connect(this.ctx.destination);
+        ring.start(now + 0.05);
+        ring.stop(now + 0.25);
+      }
+
+      // Breaker / Switch mechanical clack
+      playSwitchClick(isOn) {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(isOn ? 520 : 240, now);
+        osc.frequency.exponentialRampToValueAtTime(isOn ? 840 : 110, now + 0.055);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      // Pressurized extinguisher discharge hiss
+      startSpray(agentType) {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx || this.sprayNode) return;
+
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        // Liquid agents have slightly deeper fluid rush; dry powder has sharper hiss
+        filter.frequency.value = agentType === 'dry' ? 3100 : (agentType === 'afff' ? 1900 : 2400);
+        filter.Q.value = 0.85;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.28, this.ctx.currentTime + 0.07);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+
+        this.sprayNode = noise;
+        this.sprayGain = gain;
+      }
+
+      stopSpray() {
+        if (this.sprayNode && this.ctx) {
+          try {
+            this.sprayGain.gain.linearRampToValueAtTime(0.0001, this.ctx.currentTime + 0.07);
+            const n = this.sprayNode;
+            setTimeout(() => { try { n.stop(); n.disconnect(); } catch (e) {} }, 80);
+          } catch (e) {}
+        }
+        this.sprayNode = null;
+        this.sprayGain = null;
+      }
+
+      // Piezo smoke detector temporal-3 beep
+      startSmokeAlarm() {
+        if (!this.enabled || this.smokeAlarmTimer) return;
+        this.ensureContext();
+        const beep = () => {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(3200, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.setValueAtTime(0.16, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        };
+        beep();
+        this.smokeAlarmTimer = setInterval(beep, 340);
+      }
+
+      stopSmokeAlarm() {
+        if (this.smokeAlarmTimer) {
+          clearInterval(this.smokeAlarmTimer);
+          this.smokeAlarmTimer = null;
+        }
+      }
+
+      // Metallic Fire Alarm Bell rapid striker clang
+      startBellAlarm() {
+        if (!this.enabled || this.bellTimer) return;
+        this.ensureContext();
+        const strike = () => {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const freqs = [1480, 2240, 3390];
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f + (Math.random() * 30 - 15), now);
+            gain.gain.setValueAtTime(idx === 0 ? 0.18 : 0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          });
+        };
+        strike();
+        this.bellTimer = setInterval(strike, 95);
+      }
+
+      stopBellAlarm() {
+        if (this.bellTimer) {
+          clearInterval(this.bellTimer);
+          this.bellTimer = null;
+        }
+      }
+
+      playChime() {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        });
+      }
+    }
+
+    const sound = new SoundSystem();
+
+    // =========================================================================
+    // 2. EXTINGUISHER CATALOG DATA (Matching Uploaded Images)
+    // =========================================================================
+    const EXTINGUISHER_MODELS = {
+      hfc: {
+        id: 'hfc',
+        name: 'Tornado HFC-236fa',
+        headerText: 'HFC - 236fa',
+        subText: 'STORED PRESSURE TYPE',
+        bodyColor: '#15803d',
+        bodyLight: '#22c55e',
+        bodyDark: '#052e16',
+        isMetallic: false,
+        agentLabel: 'White Liquid / Clean Gas',
+        classes: 'A · B · C (Electrical Safe)',
+        fireTitle: 'Electrical Components on Fire',
+        dischargeStyle: 'white-liquid',
+        dischargeDesc: 'Discharges clean white liquid mist that vaporizes without residue.',
+        specs: [
+          { k: 'Model / Agent', v: 'HFC-236fa Clean Agent' },
+          { k: 'Discharge Stream', v: 'White Liquid Mist' },
+          { k: 'Cylinder Color', v: 'Emerald Green' },
+          { k: 'Fire Classes', v: 'Class A, B & C' }
+        ]
+      },
+      dry: {
+        id: 'dry',
+        name: 'Tornado Dry Chemical',
+        headerText: 'DRY CHEMICAL',
+        subText: 'STORED PRESSURE TYPE',
+        bodyColor: '#dc2626',
+        bodyLight: '#f87171',
+        bodyDark: '#450a0a',
+        isMetallic: false,
+        agentLabel: 'ABC Dry Powder',
+        classes: 'A · B · C Multi-Purpose',
+        fireTitle: 'Wood and Paper Fire',
+        dischargeStyle: 'dry-powder',
+        dischargeDesc: 'Discharges dense white monoammonium phosphate powder cloud.',
+        specs: [
+          { k: 'Model / Agent', v: 'Dry Chemical Powder' },
+          { k: 'Discharge Stream', v: 'Dense White Powder' },
+          { k: 'Cylinder Color', v: 'Signal Red' },
+          { k: 'Fire Classes', v: 'Class A, B & C' }
+        ]
+      },
+      afff: {
+        id: 'afff',
+        name: 'Tornado AFFF Foam',
+        headerText: 'AFFF Foam',
+        subText: 'STORED PRESSURE TYPE',
+        bodyColor: '#1d4ed8',
+        bodyLight: '#60a5fa',
+        bodyDark: '#172554',
+        isMetallic: false,
+        agentLabel: 'AFFF Foam Liquid',
+        classes: 'A · B Flammable Liquids',
+        fireTitle: 'Flammable Liquid Fire',
+        dischargeStyle: 'foam-liquid',
+        dischargeDesc: 'Discharges frothy white AFFF foam liquid that blankets fuel.',
+        specs: [
+          { k: 'Model / Agent', v: 'AFFF Aqueous Foam' },
+          { k: 'Discharge Stream', v: 'White Foam Liquid' },
+          { k: 'Cylinder Color', v: 'Safety Blue' },
+          { k: 'Fire Classes', v: 'Class A & B' }
+        ]
+      },
+      wet: {
+        id: 'wet',
+        name: 'Tornado Wet Chemical',
+        headerText: 'WET CHEMICAL',
+        subText: 'STORED PRESSURE TYPE',
+        bodyColor: '#94a3b8',
+        bodyLight: '#f1f5f9',
+        bodyDark: '#334155',
+        isMetallic: true,
+        agentLabel: 'White Liquid (Potassium)',
+        classes: 'A · K / F Cooking Oils',
+        fireTitle: 'Kitchen Cooking Oil Fire',
+        dischargeStyle: 'wet-liquid',
+        dischargeDesc: 'Discharges cooling white liquid mist that forms a soapy blanket.',
+        specs: [
+          { k: 'Model / Agent', v: 'Wet Chemical Agent' },
+          { k: 'Discharge Stream', v: 'White Liquid Spray' },
+          { k: 'Cylinder Color', v: 'Polished Stainless Silver' },
+          { k: 'Fire Classes', v: 'Class A & K (Grease)' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. GLOBAL APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      activeModule: 0, // 0: Extinguishers, 1: Smoke Detector, 2: Emergency Light, 3: Alarm Bell
+      time: 0,
+      pointer: { x: 0, y: 0, down: false, dragTarget: null },
+
+      // Module 1: Extinguisher PASS State
+      ext: {
+        modelKey: 'hfc',
+        step: 0, // 0: Pull, 1: Aim, 2: Squeeze, 3: Sweep, 4: Done
+        pinProgress: 0, // 0..1
+        sealBroken: false,
+        nozzlePos: { x: 0, y: 0 },
+        nozzleInitialized: false,
+        aimOnBase: false,
+        squeezing: false,
+        leverPress: 0, // 0..1
+        sweepMinX: Infinity,
+        sweepMaxX: -Infinity,
+        sweepPasses: 0,
+        lastSweepDir: 0,
+        fireHealth: 1.0, // 1.0 -> 0.0
+        autoDemo: false,
+        particles: []
+      },
+
+      // Module 2: Smoke Detector State
+      smoke: {
+        firePos: { x: 0, y: 0 },
+        initialized: false,
+        smokeDensity: 0, // 0..1
+        alarmTriggered: false,
+        particles: []
+      },
+
+      // Module 3: Emergency Light & Breaker State
+      emerg: {
+        breakerOn: true, // true = 220V Mains ON (lights off, charging); false = Power Outage (twin LEDs ON)
+        rightSwitchOn: true,
+        leftSwitchOn: true
+      },
+
+      // Module 4: Alarm Bell & Manual Call Point State
+      bell: {
+        pressed: false,
+        pressAnim: 0, // 0..1
+        shakePhase: 0
+      }
+    };
+
+    // =========================================================================
+    // 4. DOM REFERENCES & UI SYNCHRONIZATION
+    // =========================================================================
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasContainer = document.getElementById('canvasContainer');
+
+    const extSubControls = document.getElementById('extSubControls');
+    const hudBadge = document.getElementById('hudBadge');
+    const hudTitle = document.getElementById('hudTitle');
+    const hudSubtitle = document.getElementById('hudSubtitle');
+    const hudStatusTag = document.getElementById('hudStatusTag');
+    const telemetryLabel = document.getElementById('telemetryLabel');
+    const telemetryBarWrap = document.getElementById('telemetryBarWrap');
+    const telemetryBar = document.getElementById('telemetryBar');
+    const telemetryValue = document.getElementById('telemetryValue');
+    const autoDemoStepBtn = document.getElementById('autoDemoStepBtn');
+    const primaryActionBtn = document.getElementById('primaryActionBtn');
+    const specTitle = document.getElementById('specTitle');
+    const specStatusPill = document.getElementById('specStatusPill');
+    const specGrid = document.getElementById('specGrid');
+    const guideHeading = document.getElementById('guideHeading');
+    const guideStepsList = document.getElementById('guideStepsList');
+
+    function syncUI() {
+      // 1. Highlight Active Module Tab
+      document.querySelectorAll('.module-tab').forEach((btn, idx) => {
+        const badge = btn.querySelector('span');
+        if (idx === appState.activeModule) {
+          btn.className = 'module-tab flex items-center gap-2.5 p-2.5 rounded-xl border border-amber-400/70 bg-amber-500/15 text-white text-left shadow-lg transition';
+          badge.className = 'w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0 bg-amber-400 text-slate-950';
+        } else {
+          btn.className = 'module-tab flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 text-slate-400 text-left transition';
+          badge.className = 'w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0 bg-slate-800 text-slate-300';
+        }
+      });
+
+      // Show/Hide Extinguisher sub-controls
+      extSubControls.style.display = appState.activeModule === 0 ? 'flex' : 'none';
+
+      // Update per-module HUD, Specs, and Guide
+      if (appState.activeModule === 0) {
+        syncExtinguisherUI();
+      } else if (appState.activeModule === 1) {
+        syncSmokeUI();
+      } else if (appState.activeModule === 2) {
+        syncEmergencyLightUI();
+      } else if (appState.activeModule === 3) {
+        syncAlarmBellUI();
+      }
+    }
+
+    function syncExtinguisherUI() {
+      const m = EXTINGUISHER_MODELS[appState.ext.modelKey];
+      const step = appState.ext.step;
+
+      // Model buttons
+      document.querySelectorAll('.ext-type-btn').forEach(btn => {
+        const isSel = btn.dataset.ext === appState.ext.modelKey;
+        btn.className = isSel
+          ? 'ext-type-btn p-2 rounded-xl border border-emerald-400/70 bg-emerald-500/15 text-white text-left transition flex items-center gap-2 shadow'
+          : 'ext-type-btn p-2 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/60 text-slate-400 text-left transition flex items-center gap-2';
+      });
+
+      // PASS Pills
+      document.querySelectorAll('.pass-pill').forEach((pill, idx) => {
+        const letter = pill.querySelector('span');
+        if (idx < step) {
+          pill.className = 'pass-pill flex items-center gap-2 p-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition';
+          letter.className = 'w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0 bg-emerald-500 text-slate-950';
+        } else if (idx === step) {
+          pill.className = 'pass-pill flex items-center gap-2 p-2 rounded-xl border border-amber-400/70 bg-amber-500/20 text-white transition';
+          letter.className = 'w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0 bg-amber-400 text-slate-950';
+        } else {
+          pill.className = 'pass-pill flex items-center gap-2 p-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-500 transition';
+          letter.className = 'w-6 h-6 rounded-md flex items-center justify-center font-black text-xs shrink-0 bg-slate-800 text-slate-400';
+        }
+      });
+
+      const stepMeta = [
+        {
+          badge: 'P — PULL',
+          title: 'Pull the Yellow Safety Pin',
+          sub: 'Click or drag the yellow tamper-sealed ring pin outward to unlock the lever.',
+          tag: 'Step 1 of 4',
+          btn: 'Pull Pin →'
+        },
+        {
+          badge: 'A — AIM',
+          title: 'Aim Nozzle at the Base of the Fire',
+          sub: 'Drag the black nozzle reticle onto the glowing target at the base of the flames.',
+          tag: 'Step 2 of 4',
+          btn: 'Aim at Base 🎯'
+        },
+        {
+          badge: 'S — SQUEEZE',
+          title: 'Squeeze the Top Discharge Lever',
+          sub: `Press & hold the top lever (or hold button) to spray ${m.agentLabel}.`,
+          tag: 'Step 3 of 4',
+          btn: 'Hold to Squeeze'
+        },
+        {
+          badge: 'S — SWEEP',
+          title: 'Sweep Side-to-Side Across the Base',
+          sub: 'Keep squeezing and move the nozzle left ↔ right across the base until fire reaches 0%!',
+          tag: 'Step 4 of 4',
+          btn: 'Hold & Sweep'
+        },
+        {
+          badge: 'EXTINGUISHED',
+          title: `Fire Safely Extinguished with ${m.name}!`,
+          sub: `${m.dischargeDesc} Click Reset or test another Tornado model.`,
+          tag: 'Completed ✓',
+          btn: 'Practice Again ↺'
+        }
+      ][step];
+
+      hudBadge.textContent = stepMeta.badge;
+      hudBadge.className = step >= 4
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs shrink-0'
+        : 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shrink-0';
+      hudTitle.textContent = stepMeta.title;
+      hudSubtitle.textContent = stepMeta.sub;
+      hudStatusTag.textContent = stepMeta.tag;
+
+      telemetryLabel.textContent = 'Fire Intensity:';
+      telemetryBarWrap.style.display = 'block';
+      const pct = Math.max(0, Math.round(appState.ext.fireHealth * 100));
+      telemetryBar.style.width = pct + '%';
+      telemetryValue.textContent = pct + '%';
+      telemetryValue.className = pct === 0 ? 'text-xs font-extrabold text-emerald-400' : 'text-xs font-extrabold text-orange-400';
+
+      autoDemoStepBtn.style.display = step < 4 ? 'inline-flex' : 'none';
+      primaryActionBtn.textContent = stepMeta.btn;
+
+      // Specs Card
+      specTitle.textContent = m.name;
+      specStatusPill.textContent = step >= 4 ? 'Extinguished ✓' : 'Gauge: Green OK';
+      specStatusPill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold';
+      specGrid.innerHTML = m.specs.map(s => `
+        <div class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${s.k}</div>
+          <div class="font-bold text-slate-100 mt-0.5">${s.v}</div>
+        </div>
+      `).join('');
+
+      // Guide Steps
+      guideHeading.textContent = 'P.A.S.S. Operation Procedure';
+      const passSteps = [
+        { t: 'P — Pull the Pin', d: 'Pull the ring pin to break the yellow tamper seal.' },
+        { t: 'A — Aim at Base of Fire', d: 'Point the nozzle at the fuel base—not the flame tips.' },
+        { t: 'S — Squeeze the Lever', d: `Depress the top handle to release ${m.agentLabel.toLowerCase()}.` },
+        { t: 'S — Sweep Side to Side', d: 'Sweep horizontally across the base until fully out.' }
+      ];
+      guideStepsList.innerHTML = passSteps.map((ps, i) => `
+        <div class="p-2.5 rounded-xl border ${i < step ? 'border-emerald-500/30 bg-emerald-950/20' : i === step ? 'border-amber-400/50 bg-slate-800/80' : 'border-slate-800/80 bg-slate-950/50 opacity-70'}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold ${i < step ? 'text-emerald-400' : i === step ? 'text-amber-300' : 'text-slate-400'}">${ps.t}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${i < step ? 'bg-emerald-500/20 text-emerald-300' : i === step ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">
+              ${i < step ? 'Done ✓' : i === step ? 'Active' : 'Waiting'}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1">${ps.d}</p>
+        </div>
+      `).join('');
+    }
+
+    function syncSmokeUI() {
+      const triggered = appState.smoke.alarmTriggered;
+      hudBadge.textContent = triggered ? 'ALARM!' : 'SMOKE TEST';
+      hudBadge.className = triggered
+        ? 'px-2.5 py-1 rounded-lg bg-red-600 text-white font-black text-xs shrink-0 animate-pulse'
+        : 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shrink-0';
+      hudTitle.textContent = triggered
+        ? 'Smoke Detected! Red LED Flashing & Siren Active'
+        : 'Drag the Fire & Smoke Source Under the Ceiling Detector';
+      hudSubtitle.textContent = triggered
+        ? 'Photoelectric chamber sensed smoke particles and triggered the red LED alarm.'
+        : 'Drag the burning smoke tray upward so rising smoke enters the detector mesh.';
+      hudStatusTag.textContent = triggered ? 'RED LED ALARM' : 'STANDBY';
+
+      telemetryLabel.textContent = 'Chamber Smoke:';
+      telemetryBarWrap.style.display = 'block';
+      const pct = Math.min(100, Math.round(appState.smoke.smokeDensity * 100));
+      telemetryBar.style.width = pct + '%';
+      telemetryValue.textContent = pct + '%';
+      telemetryValue.className = triggered ? 'text-xs font-extrabold text-red-400' : 'text-xs font-extrabold text-amber-400';
+
+      autoDemoStepBtn.style.display = !triggered ? 'inline-flex' : 'none';
+      primaryActionBtn.textContent = triggered ? 'Reset Detector ↺' : 'Move Smoke Up ↑';
+
+      specTitle.textContent = 'Ceiling Photoelectric Smoke Detector';
+      specStatusPill.textContent = triggered ? 'ALARM TRIGGERED' : 'Normal Standby';
+      specStatusPill.className = triggered
+        ? 'px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-400 text-[11px] font-bold'
+        : 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold';
+
+      specGrid.innerHTML = [
+        { k: 'Sensor Type', v: 'Optical Photoelectric' },
+        { k: 'Visual Indicator', v: 'High-Intensity Red LED' },
+        { k: 'Audible Output', v: '85 dB Piezo Horn' },
+        { k: 'Mounting', v: 'Ceiling Surface Base' }
+      ].map(s => `
+        <div class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${s.k}</div>
+          <div class="font-bold text-slate-100 mt-0.5">${s.v}</div>
+        </div>
+      `).join('');
+
+      guideHeading.textContent = 'Smoke Detector Test Steps';
+      guideStepsList.innerHTML = [
+        { t: '1. Inspect Standby Status', d: 'Ceiling smoke detector monitors air through its perimeter dark mesh chamber.', done: true },
+        { t: '2. Introduce Smoke Plume', d: 'Drag the fire/smoke tray upward toward the ceiling detector.', done: pct > 35 },
+        { t: '3. Automatic Red LED Alarm', d: 'Once smoke enters the chamber, the red LED flashes rapidly and the alarm sounds.', done: triggered }
+      ].map(s => `
+        <div class="p-2.5 rounded-xl border ${s.done ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/50'}">
+          <div class="text-xs font-extrabold ${s.done ? 'text-emerald-400' : 'text-amber-300'}">${s.t}</div>
+          <p class="text-[11px] text-slate-300 mt-1">${s.d}</p>
+        </div>
+      `).join('');
+    }
+
+    function syncEmergencyLightUI() {
+      const isPowerOut = !appState.emerg.breakerOn;
+      hudBadge.textContent = isPowerOut ? 'POWER OUTAGE' : '220V AC NORMAL';
+      hudBadge.className = isPowerOut
+        ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shrink-0'
+        : 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs shrink-0';
+      hudTitle.textContent = isPowerOut
+        ? 'Breaker Tripped! Firefly Twin LED Lamps Illuminated'
+        : 'Mains Power ON — Press the Circuit Breaker to Simulate Outage';
+      hudSubtitle.textContent = isPowerOut
+        ? 'Automatic battery transfer activated both high-output LED flood heads.'
+        : 'Click the Main Breaker switch on the wall panel to cut AC power.';
+      hudStatusTag.textContent = isPowerOut ? 'BATTERY BACKUP ON' : 'CHARGING';
+
+      telemetryLabel.textContent = 'AC Mains Voltage:';
+      telemetryBarWrap.style.display = 'none';
+      telemetryValue.textContent = isPowerOut ? '0V AC (BACKUP ACTIVE)' : '220V AC (CHARGING)';
+      telemetryValue.className = isPowerOut ? 'text-xs font-extrabold text-amber-300' : 'text-xs font-extrabold text-emerald-400';
+
+      autoDemoStepBtn.style.display = 'none';
+      primaryActionBtn.textContent = isPowerOut ? 'Turn Breaker ON ⚡' : 'Trip Breaker OFF ⚡';
+
+      specTitle.textContent = 'Firefly FEL201L Emergency Lamp';
+      specStatusPill.textContent = isPowerOut ? 'Emergency LEDs ON' : 'AC Standby / Charge';
+      specStatusPill.className = isPowerOut
+        ? 'px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold'
+        : 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold';
+
+      specGrid.innerHTML = [
+        { k: 'Model', v: 'Firefly FEL201L Twin Head' },
+        { k: 'Lamp Heads', v: '2× High-Lumen LED Arrays' },
+        { k: 'Transfer Mode', v: 'Automatic Instant Cut-In' },
+        { k: 'Panel Indicators', v: 'Charge (Red) & Power (Green)' }
+      ].map(s => `
+        <div class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${s.k}</div>
+          <div class="font-bold text-slate-100 mt-0.5">${s.v}</div>
+        </div>
+      `).join('');
+
+      guideHeading.textContent = 'Emergency Light Test Steps';
+      guideStepsList.innerHTML = [
+        { t: '1. Verify AC Charging State', d: 'With Breaker ON, green POWER and red CHARGE LEDs glow while lamps remain off.', done: true },
+        { t: '2. Trip Main Circuit Breaker', d: 'Click the breaker toggle to OFF to simulate a sudden power blackout.', done: isPowerOut },
+        { t: '3. Automatic Twin-Beam Illumination', d: 'Both round chrome LED heads switch ON automatically to light exit paths.', done: isPowerOut }
+      ].map(s => `
+        <div class="p-2.5 rounded-xl border ${s.done ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/50'}">
+          <div class="text-xs font-extrabold ${s.done ? 'text-emerald-400' : 'text-amber-300'}">${s.t}</div>
+          <p class="text-[11px] text-slate-300 mt-1">${s.d}</p>
+        </div>
+      `).join('');
+    }
+
+    function syncAlarmBellUI() {
+      const ringing = appState.bell.pressed;
+      hudBadge.textContent = ringing ? 'BELL RINGING!' : 'MANUAL CALL POINT';
+      hudBadge.className = ringing
+        ? 'px-2.5 py-1 rounded-lg bg-red-600 text-white font-black text-xs shrink-0 animate-pulse'
+        : 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shrink-0';
+      hudTitle.textContent = ringing
+        ? 'Manual Call Point Activated — 220VAC Alarm Bell Vibrating!'
+        : 'Press the "PRESS HERE" Plate on the Manual Call Point';
+      hudSubtitle.textContent = ringing
+        ? 'The 4" 100mm red motor bell shakes continuously until the call point is reset.'
+        : 'Click the black "PRESS HERE" push-button to trigger the fire alarm bell.';
+      hudStatusTag.textContent = ringing ? 'ALARM ACTIVE' : 'READY';
+
+      telemetryLabel.textContent = 'Bell Circuit:';
+      telemetryBarWrap.style.display = 'none';
+      telemetryValue.textContent = ringing ? 'CLOSED — RINGING (220VAC)' : 'OPEN — STANDBY';
+      telemetryValue.className = ringing ? 'text-xs font-extrabold text-red-400' : 'text-xs font-extrabold text-emerald-400';
+
+      autoDemoStepBtn.style.display = 'none';
+      primaryActionBtn.textContent = ringing ? 'Reset Call Point ↺' : 'Press Call Point 🔔';
+
+      specTitle.textContent = '4" 100mm Alarm Bell + Call Point';
+      specStatusPill.textContent = ringing ? 'RINGING' : 'Standby';
+      specStatusPill.className = ringing
+        ? 'px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-400 text-[11px] font-bold'
+        : 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold';
+
+      specGrid.innerHTML = [
+        { k: 'Bell Diameter', v: '4" (100mm) Steel Gong' },
+        { k: 'Operating Voltage', v: '220VAC 50/60Hz' },
+        { k: 'Trigger Station', v: 'Resettable Manual Call Point' },
+        { k: 'Finish', v: 'High-Gloss Fire Red Enamel' }
+      ].map(s => `
+        <div class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${s.k}</div>
+          <div class="font-bold text-slate-100 mt-0.5">${s.v}</div>
+        </div>
+      `).join('');
+
+      guideHeading.textContent = 'Alarm Bell Activation Steps';
+      guideStepsList.innerHTML = [
+        { t: '1. Locate Manual Call Point', d: 'Mounted beside exit routes with clear "FIRE — PRESS HERE" target plate.', done: true },
+        { t: '2. Depress Push-Button Plate', d: 'Click the black center plate inward until it latches into alarm position.', done: ringing },
+        { t: '3. Audible & Visual Bell Shake', d: 'The 4" red alarm bell vibrates rapidly and rings continuously to alert occupants.', done: ringing }
+      ].map(s => `
+        <div class="p-2.5 rounded-xl border ${s.done ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/50'}">
+          <div class="text-xs font-extrabold ${s.done ? 'text-emerald-400' : 'text-amber-300'}">${s.t}</div>
+          <p class="text-[11px] text-slate-300 mt-1">${s.d}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. CANVAS GEOMETRY & HITBOX HELPERS
+    // =========================================================================
+    let geom = { w: 800, h: 520 };
+
+    function resizeCanvas() {
+      const rect = canvasContainer.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      geom.w = rect.width;
+      geom.h = rect.height;
+
+      // Initialize default positions if first load
+      if (!appState.ext.nozzleInitialized) {
+        appState.ext.nozzlePos = { x: geom.w * 0.6, y: geom.h * 0.74 };
+        appState.ext.nozzleInitialized = true;
+      }
+      if (!appState.smoke.initialized) {
+        appState.smoke.firePos = { x: geom.w * 0.5, y: geom.h * 0.78 };
+        appState.smoke.initialized = true;
+      }
+    }
+
+    function getExtLayout() {
+      const s = Math.min(1.05, Math.max(0.68, geom.w / 760));
+      const cx = geom.w * 0.77;
+      const baseY = geom.h * 0.86;
+      const cylW = 104 * s;
+      const cylH = 225 * s;
+      const cylTopY = baseY - cylH;
+      const valveY = cylTopY - 34 * s;
+
+      // Pin position
+      const pinX = cx + 10 * s + appState.ext.pinProgress * 65 * s;
+      const pinY = valveY - 10 * s;
+
+      // Lever handle position
+      const leverX = cx + 44 * s;
+      const leverY = valveY - (26 - appState.ext.leverPress * 14) * s;
+
+      // Hose attachment at valve left
+      const hoseStart = { x: cx - 18 * s, y: valveY - 6 * s };
+
+      // Fire target zone on the right
+      const fireX = geom.w * 0.28;
+      const fireBaseY = geom.h * 0.82;
+      const fireW = 165 * s;
+
+      return { s, cx, baseY, cylW, cylH, cylTopY, valveY, pinX, pinY, leverX, leverY, hoseStart, fireX, fireBaseY, fireW };
+    }
+
+    // =========================================================================
+    // 6. RENDERING MODULE 1: TORNADO FIRE EXTINGUISHERS & P.A.S.S.
+    // =========================================================================
+    function renderExtinguisherModule(dt) {
+      const L = getExtLayout();
+      const model = EXTINGUISHER_MODELS[appState.ext.modelKey];
+
+      // Background Industrial Room / Lab Floor
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, geom.h);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.76, '#1e293b');
+      bgGrad.addColorStop(0.761, '#0b1120');
+      bgGrad.addColorStop(1, '#060913');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, geom.w, geom.h);
+
+      // Subtle architectural wall grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < geom.w; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, geom.h * 0.76);
+        ctx.stroke();
+      }
+
+      // Distance Marker Line (6-8 ft safe distance)
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(L.cx - 90 * L.s, geom.h * 0.86);
+      ctx.lineTo(L.fireX + 95 * L.s, geom.h * 0.86);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.font = '600 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('← SAFE OPERATING DISTANCE: 6 – 8 FEET →', (L.cx + L.fireX) * 0.5, geom.h * 0.89);
+      ctx.restore();
+
+      // Update Auto-Demo if active
+      if (appState.ext.autoDemo) {
+        runExtAutoDemo(dt, L);
+      }
+
+      // Smoothly animate lever press
+      const targetPress = appState.ext.squeezing ? 1 : 0;
+      appState.ext.leverPress += (targetPress - appState.ext.leverPress) * Math.min(1, dt * 16);
+
+      // Rest nozzle in side clip during Step 0
+      if (appState.ext.step === 0 && !appState.pointer.dragTarget) {
+        appState.ext.nozzlePos.x = L.cx - L.cylW * 0.62;
+        appState.ext.nozzlePos.y = L.baseY - 35 * L.s;
+      }
+
+      // Check Aim Lock on Fire Base
+      const dxBase = appState.ext.nozzlePos.x - L.fireX;
+      const dyBase = appState.ext.nozzlePos.y - (L.fireBaseY - 12 * L.s);
+      const distToBase = Math.hypot(dxBase, dyBase);
+      appState.ext.aimOnBase = distToBase < 125 * L.s;
+
+      if (appState.ext.step === 1 && appState.ext.aimOnBase && !appState.pointer.dragTarget) {
+        appState.ext.step = 2;
+        sound.playChime();
+        syncUI();
+      }
+
+      // -----------------------------------------------------------------------
+      // A. Draw Fire Hazard Tray & Flames on Right Side
+      // -----------------------------------------------------------------------
+      drawFireHazard(L);
+
+      // -----------------------------------------------------------------------
+      // B. Draw Tornado Fire Extinguisher Body (Matching Uploaded Photos)
+      // -----------------------------------------------------------------------
+      drawTornadoCylinder(L, model);
+
+      // -----------------------------------------------------------------------
+      // C. Draw Flexible Black Hose & Interactive Nozzle
+      // -----------------------------------------------------------------------
+      drawHoseAndNozzle(L);
+
+      // -----------------------------------------------------------------------
+      // D. Discharge Agent Simulation (White Liquid / Powder / Foam)
+      // -----------------------------------------------------------------------
+      updateAndDrawDischarge(dt, L, model);
+
+      // -----------------------------------------------------------------------
+      // E. Interactive Hotspot Callouts & Sweep Guide
+      // -----------------------------------------------------------------------
+      drawPassOverlays(L);
+    }
+
+    function drawTornadoCylinder(L, model) {
+      const { s, cx, baseY, cylW, cylH, cylTopY, valveY } = L;
+
+      ctx.save();
+      // Floor shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY + 4 * s, cylW * 0.56, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Cylindrical Body + Dome Shoulder
+      const bodyGrad = ctx.createLinearGradient(cx - cylW * 0.5, 0, cx + cylW * 0.5, 0);
+      if (model.isMetallic) {
+        // Polished Silver Stainless Steel sheen
+        bodyGrad.addColorStop(0, '#64748b');
+        bodyGrad.addColorStop(0.22, '#f8fafc');
+        bodyGrad.addColorStop(0.45, '#cbd5e1');
+        bodyGrad.addColorStop(0.75, '#475569');
+        bodyGrad.addColorStop(1, '#94a3b8');
+      } else {
+        bodyGrad.addColorStop(0, model.bodyDark);
+        bodyGrad.addColorStop(0.24, model.bodyLight);
+        bodyGrad.addColorStop(0.55, model.bodyColor);
+        bodyGrad.addColorStop(1, model.bodyDark);
+      }
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - cylW * 0.5, baseY - 12 * s);
+      ctx.lineTo(cx - cylW * 0.5, cylTopY + 26 * s);
+      ctx.quadraticCurveTo(cx - cylW * 0.5, cylTopY, cx - 16 * s, cylTopY);
+      ctx.lineTo(cx + 16 * s, cylTopY);
+      ctx.quadraticCurveTo(cx + cylW * 0.5, cylTopY, cx + cylW * 0.5, cylTopY + 26 * s);
+      ctx.lineTo(cx + cylW * 0.5, baseY - 12 * s);
+      ctx.quadraticCurveTo(cx + cylW * 0.5, baseY, cx + cylW * 0.38, baseY);
+      ctx.lineTo(cx - cylW * 0.38, baseY);
+      ctx.quadraticCurveTo(cx - cylW * 0.5, baseY, cx - cylW * 0.5, baseY - 12 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom rolled seam ring
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx - cylW * 0.49, baseY - 16 * s);
+      ctx.lineTo(cx + cylW * 0.49, baseY - 16 * s);
+      ctx.stroke();
+
+      // White/Light-Gray Tornado Brand Label Wrap (Matching Uploaded Photos)
+      const labelTop = cylTopY + 34 * s;
+      const labelH = 142 * s;
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.94)';
+      ctx.fillRect(cx - cylW * 0.485, labelTop, cylW * 0.97, labelH);
+
+      // Label Top Header (HFC-236fa / DRY CHEMICAL / AFFF Foam / WET CHEMICAL)
+      ctx.fillStyle = model.isMetallic ? '#1e293b' : model.bodyColor;
+      ctx.font = `900 ${Math.round(10.5 * s)}px Inter`;
+      ctx.textAlign = 'center';
+      ctx.fillText(model.headerText, cx, labelTop + 14 * s);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = `700 ${Math.round(6.5 * s)}px Inter`;
+      ctx.fillText(model.subText, cx, labelTop + 23 * s);
+
+      // Divider line
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - cylW * 0.45, labelTop + 27 * s);
+      ctx.lineTo(cx + cylW * 0.45, labelTop + 27 * s);
+      ctx.stroke();
+
+      // TORNADO Logo Text
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `900 ${Math.round(14 * s)}px Inter`;
+      ctx.fillText('TORNADO', cx, labelTop + 42 * s);
+
+      ctx.fillStyle = model.isMetallic ? '#0f172a' : model.bodyColor;
+      ctx.font = `700 ${Math.round(6.5 * s)}px Inter`;
+      ctx.fillText('FIRE EXTINGUISHER', cx, labelTop + 50 * s);
+
+      // Mini "HOW TO OPERATE" PASS box on label
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - cylW * 0.34, labelTop + 55 * s, cylW * 0.68, 64 * s);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `800 ${Math.round(6.2 * s)}px Inter`;
+      ctx.fillText('HOW TO OPERATE', cx, labelTop + 63 * s);
+
+      const miniRows = ['P - PULL PIN', 'A - AIM BASE', 'S - SQUEEZE', 'S - SWEEP'];
+      ctx.font = `700 ${Math.round(5.8 * s)}px Inter`;
+      miniRows.forEach((txt, idx) => {
+        ctx.fillStyle = idx === appState.ext.step ? '#dc2626' : '#334155';
+        ctx.fillText(txt, cx, labelTop + (74 + idx * 11) * s);
+      });
+
+      // Fire Class Icons at bottom of label (A / B / C)
+      const badges = { hfc: ['A', 'B', 'C'], dry: ['A', 'B', 'C'], afff: ['A', 'B'], wet: ['A', 'K'] }[model.id];
+      badges.forEach((b, i) => {
+        const bx = cx + (i - (badges.length - 1) / 2) * 20 * s;
+        const by = labelTop + 130 * s;
+        ctx.fillStyle = { A: '#16a34a', B: '#dc2626', C: '#2563eb', K: '#111827' }[b];
+        ctx.beginPath();
+        ctx.arc(bx, by, 6.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(7 * s)}px Inter`;
+        ctx.fillText(b, bx, by + 2.5 * s);
+      });
+
+      // Black Hose Retention Belt Strap near bottom
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cx - cylW * 0.52, baseY - 56 * s, cylW * 1.04, 10 * s);
+      // Side hose clip loop
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(cx - cylW * 0.66, baseY - 58 * s, 16 * s, 14 * s);
+
+      // Brass/Chrome Neck Collar
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 14 * s, cylTopY - 12 * s, 28 * s, 12 * s);
+
+      // Black Valve Body
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cx - 12 * s, valveY - 14 * s, 26 * s, 26 * s);
+
+      // Lower Fixed Carry Handle (Black)
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 6 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + 10 * s, valveY - 2 * s);
+      ctx.lineTo(cx + 58 * s, valveY + 12 * s);
+      ctx.stroke();
+
+      // Upper Operating Squeeze Lever (Black — pivots down when squeezed!)
+      const squeezeDrop = appState.ext.leverPress * 13 * s;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 6.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx + 4 * s, valveY - 12 * s);
+      ctx.lineTo(cx + 54 * s, valveY - 30 * s + squeezeDrop);
+      ctx.stroke();
+
+      // Pressure Gauge (Round Red/Green Dial facing front)
+      const gaugeX = cx + 2 * s;
+      const gaugeY = valveY + 2 * s;
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.arc(gaugeX, gaugeY, 11 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5 * s;
+      ctx.stroke();
+
+      // Green OK wedge at top of gauge + needle
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.moveTo(gaugeX, gaugeY);
+      ctx.arc(gaugeX, gaugeY, 8.5 * s, -Math.PI * 0.65, -Math.PI * 0.35);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(gaugeX, gaugeY);
+      ctx.lineTo(gaugeX, gaugeY - 8 * s);
+      ctx.stroke();
+
+      // Yellow Tamper Seal & Metal Ring Pull Pin
+      if (!appState.ext.sealBroken) {
+        // Intact yellow plastic tamper loop around handle
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.6 * s;
+        ctx.beginPath();
+        ctx.ellipse(cx + 14 * s, valveY - 12 * s, 7 * s, 16 * s, -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Snapped yellow seal dangling
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx + 12 * s, valveY - 22 * s);
+        ctx.lineTo(cx + 18 * s, valveY - 6 * s);
+        ctx.stroke();
+      }
+
+      // Metal Pull Pin Shaft & Ring
+      const pinBaseX = cx + 6 * s + appState.ext.pinProgress * 58 * s;
+      const pinBaseY = valveY - 10 * s;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(pinBaseX - 18 * s, pinBaseY);
+      ctx.lineTo(pinBaseX + 12 * s, pinBaseY);
+      ctx.stroke();
+
+      // Pull Ring Circle
+      ctx.strokeStyle = appState.ext.step === 0 ? '#facc15' : '#cbd5e1';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath();
+      ctx.arc(pinBaseX + 20 * s, pinBaseY, 8.5 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawHoseAndNozzle(L) {
+      const { s, hoseStart } = L;
+      const tip = appState.ext.nozzlePos;
+
+      ctx.save();
+      // Curved black rubber hose from valve left to nozzle grip
+      const ctrl1 = { x: hoseStart.x - 65 * s, y: hoseStart.y - 10 * s };
+      const ctrl2 = { x: tip.x + (appState.ext.step ? 55 : -55) * s, y: tip.y + 45 * s };
+
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 11 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hoseStart.x, hoseStart.y);
+      ctx.bezierCurveTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, tip.x + (appState.ext.step ? 16 : -4) * s, tip.y + (appState.ext.step ? 4 : -16) * s);
+      ctx.stroke();
+
+      // Subtle highlight along hose
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(hoseStart.x, hoseStart.y);
+      ctx.bezierCurveTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, tip.x + (appState.ext.step ? 16 : -4) * s, tip.y + (appState.ext.step ? 4 : -16) * s);
+      ctx.stroke();
+
+      // Chrome coupling nut at valve
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(hoseStart.x - 10 * s, hoseStart.y - 6 * s, 12 * s, 12 * s);
+
+      // Nozzle Grip & Discharge Tip pointing toward fire
+      const angle = appState.ext.step === 0
+        ? Math.PI * 0.52
+        : Math.atan2((L.fireBaseY - 12 * s) - tip.y, L.fireX - tip.x);
+
+      ctx.translate(tip.x, tip.y);
+      ctx.rotate(angle);
+
+      // Nozzle body
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(-22 * s, -6.5 * s, 32 * s, 13 * s, 4 * s);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Nozzle tip orifice
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8 * s, -5 * s, 7 * s, 10 * s);
+
+      ctx.restore();
+    }
+
+    function drawFireHazard(L) {
+      const { s, fireX, fireBaseY, fireW } = L;
+      const intensity = appState.ext.fireHealth;
+
+      ctx.save();
+      drawFireScene(L);
+
+      // Glowing embers inside tray
+      if (intensity > 0.01) {
+        const emberGrad = ctx.createRadialGradient(fireX, fireBaseY - 8 * s, 5, fireX, fireBaseY - 8 * s, fireW * 0.6);
+        emberGrad.addColorStop(0, `rgba(251, 146, 60, ${0.85 * intensity})`);
+        emberGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = emberGrad;
+        ctx.fillRect(fireX - fireW * 0.5, fireBaseY - 22 * s, fireW, 18 * s);
+      }
+
+      // Dynamic Animated Flames
+      if (intensity > 0.005) {
+        const flameCount = Math.max(4, Math.round(24 * intensity));
+        for (let i = 0; i < flameCount; i++) {
+          const frac = (i / flameCount) - 0.5;
+          const fx = fireX + frac * (fireW * 0.85) + Math.sin(appState.time * 7 + i) * 6 * s;
+          const maxH = (55 + Math.cos(i * 1.7) * 28) * s * (0.35 + intensity * 0.85);
+          const flicker = Math.sin(appState.time * 11 + i * 2.3) * 10 * s * intensity;
+          const fh = Math.max(10 * s, maxH + flicker);
+          const fw = (16 + (i % 3) * 5) * s * (0.5 + intensity * 0.5);
+
+          // Outer orange/red flame
+          const fGrad = ctx.createLinearGradient(fx, fireBaseY - 10 * s, fx, fireBaseY - 10 * s - fh);
+          fGrad.addColorStop(0, 'rgba(239, 68, 68, 0.92)');
+          fGrad.addColorStop(0.55, 'rgba(249, 115, 22, 0.85)');
+          fGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.moveTo(fx - fw, fireBaseY - 10 * s);
+          ctx.quadraticCurveTo(fx - fw * 0.7, fireBaseY - 10 * s - fh * 0.6, fx, fireBaseY - 10 * s - fh);
+          ctx.quadraticCurveTo(fx + fw * 0.7, fireBaseY - 10 * s - fh * 0.6, fx + fw, fireBaseY - 10 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          // Inner bright yellow core
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.78)';
+          ctx.beginPath();
+          ctx.moveTo(fx - fw * 0.45, fireBaseY - 10 * s);
+          ctx.quadraticCurveTo(fx, fireBaseY - 10 * s - fh * 0.55, fx + fw * 0.45, fireBaseY - 10 * s);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        // Extinguished badge above tray
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(fireX - 78 * s, fireBaseY - 56 * s, 156 * s, 28 * s, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = `800 ${Math.round(11 * s)}px Inter`;
+        ctx.textAlign = 'center';
+        ctx.fillText('✓ FIRE EXTINGUISHED', fireX, fireBaseY - 38 * s);
+      }
+
+      drawFireFront(L);
+      ctx.restore();
+    }
+
+    // Scene behind the flames: what is burning depends on the selected extinguisher
+    function box(x, y, w, h, colour, r = 3) {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
+    function drawFireScene(L) {
+      const { s, fireX: x, fireBaseY: y } = L;
+      const type = appState.ext.modelKey;
+      if (type === 'hfc') {            // electrical panel, breakers, circuit board and wires
+        box(x - 80 * s, y - 150 * s, 160 * s, 150 * s, '#64748b', 6);
+        box(x - 70 * s, y - 140 * s, 140 * s, 130 * s, '#1e293b');
+        for (let i = 0; i < 6; i++) box(x + (i * 20 - 58) * s, y - 130 * s, 15 * s, 28 * s, '#e2e8f0');
+        box(x - 55 * s, y - 85 * s, 110 * s, 55 * s, '#166534');
+        for (let i = 0; i < 4; i++) box(x + (i * 26 - 46) * s, y - 72 * s, 16 * s, 16 * s, '#020617');
+        ['#ef4444', '#facc15', '#3b82f6'].forEach((colour, i) => {
+          ctx.strokeStyle = colour;
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.moveTo(x + (i * 30 - 40) * s, y - 102 * s);
+          ctx.bezierCurveTo(x - 90 * s, y - 60 * s, x + 90 * s, y - 50 * s, x + (i * 30 - 20) * s, y - 8 * s);
+          ctx.stroke();
+        });
+      } else if (type === 'afff') {    // fuel container beside a spill tray
+        box(x - 95 * s, y - 80 * s, 55 * s, 78 * s, '#b91c1c', 8);
+        box(x - 85 * s, y - 92 * s, 20 * s, 14 * s, '#7f1d1d');
+        ctx.fillStyle = '#fff';
+        ctx.font = `800 ${Math.round(10 * s)}px Inter`;
+        ctx.textAlign = 'center';
+        ctx.fillText('FUEL', x - 67 * s, y - 38 * s);
+      } else if (type === 'wet') {     // kitchen stove
+        box(x - 95 * s, y + 2 * s, 190 * s, 26 * s, '#94a3b8', 5);
+        [-55, 55].forEach(d => box(x + (d - 7) * s, y + 9 * s, 14 * s, 12 * s, '#0f172a', 6));
+      }
+    }
+
+    // Objects in front of the flames, plus the name of the fire
+    function drawFireFront(L) {
+      const { s, fireX: x, fireBaseY: y } = L;
+      const type = appState.ext.modelKey;
+      if (type === 'dry') {            // stacked wood and loose paper
+        [[-75, -12, .12], [-5, -14, -.1], [-40, -30, 0]].forEach(([dx, dy, turn]) => {
+          ctx.save();
+          ctx.translate(x + (dx + 40) * s, y + dy * s);
+          ctx.rotate(turn);
+          box(-42 * s, -9 * s, 84 * s, 18 * s, '#92400e', 8);
+          box(30 * s, -8 * s, 11 * s, 16 * s, '#d6a36a', 6);
+          ctx.restore();
+        });
+        [[-95, -6, -.3], [62, -10, .25]].forEach(([dx, dy, turn]) => {
+          ctx.save();
+          ctx.translate(x + dx * s, y + dy * s);
+          ctx.rotate(turn);
+          box(0, 0, 36 * s, 26 * s, '#f8fafc', 1);
+          [6, 12, 18].forEach(line => box(5 * s, line * s, 26 * s, 2 * s, '#94a3b8', 1));
+          ctx.restore();
+        });
+      } else if (type === 'afff') {
+        box(x - 40 * s, y - 14 * s, 130 * s, 20 * s, '#475569', 5);
+        box(x - 34 * s, y - 14 * s, 118 * s, 5 * s, '#ca8a04');
+      } else if (type === 'wet') {     // frying pan full of oil
+        box(x - 62 * s, y - 22 * s, 124 * s, 25 * s, '#111827', 12);
+        box(x - 55 * s, y - 22 * s, 110 * s, 5 * s, '#eab308');
+        box(x - 112 * s, y - 18 * s, 54 * s, 9 * s, '#334155', 4);
+      }
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = `800 ${Math.round(12 * s)}px Inter`;
+      ctx.textAlign = 'center';
+      ctx.fillText(EXTINGUISHER_MODELS[type].fireTitle.toUpperCase(), x, y - 168 * s);
+    }
+
+    function updateAndDrawDischarge(dt, L, model) {
+      const { s, fireX, fireBaseY, fireW } = L;
+      const tip = appState.ext.nozzlePos;
+
+      // Emit new particles when squeezing
+      if (appState.ext.squeezing && appState.ext.step >= 2) {
+        const targetY = fireBaseY - 12 * s;
+        const angle = Math.atan2(targetY - tip.y, fireX - tip.x);
+        const count = model.dischargeStyle === 'dry-powder' ? 9 : 7;
+
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * (model.dischargeStyle === 'dry-powder' ? 0.28 : 0.16);
+          const speed = (380 + Math.random() * 190) * s;
+          appState.ext.particles.push({
+            x: tip.x + Math.cos(angle) * 14 * s,
+            y: tip.y + Math.sin(angle) * 14 * s,
+            vx: Math.cos(angle + spread) * speed,
+            vy: Math.sin(angle + spread) * speed,
+            size: (model.dischargeStyle === 'dry-powder' ? 6 : 4.5) * s + Math.random() * 4 * s,
+            life: 1.0,
+            decay: 1.4 + Math.random() * 0.7,
+            style: model.dischargeStyle
+          });
+        }
+
+        // Check if nozzle is aimed near fire base and sweeping
+        if (appState.ext.aimOnBase && appState.ext.fireHealth > 0) {
+          // Track horizontal sweep across fire base
+          const nx = tip.x;
+          if (appState.ext.lastSweepDir !== 0) {
+            // Detect side-to-side motion
+          }
+          appState.ext.sweepMinX = Math.min(appState.ext.sweepMinX, nx);
+          appState.ext.sweepMaxX = Math.max(appState.ext.sweepMaxX, nx);
+
+          // Base suppression rate + bonus for sweeping side-to-side
+          const sweepSpan = Math.max(0, appState.ext.sweepMaxX - appState.ext.sweepMinX);
+          const sweepBonus = sweepSpan > 35 * s ? 1.55 : 0.75;
+
+          if (appState.ext.step === 2) {
+            appState.ext.step = 3; // Transition to S - Sweep step automatically once spraying
+            syncUI();
+          }
+
+          appState.ext.fireHealth = Math.max(0, appState.ext.fireHealth - dt * 0.24 * sweepBonus);
+          syncUI();
+
+          if (appState.ext.fireHealth <= 0) {
+            appState.ext.fireHealth = 0;
+            appState.ext.squeezing = false;
+            appState.ext.autoDemo = false;
+            appState.ext.step = 4;
+            sound.stopSpray();
+            sound.playChime();
+            syncUI();
+          }
+        }
+      }
+
+      // Update & Render Discharge Particles
+      ctx.save();
+      for (let i = appState.ext.particles.length - 1; i >= 0; i--) {
+        const p = appState.ext.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        // Slight gravity for liquid droplets & foam
+        if (p.style === 'white-liquid' || p.style === 'wet-liquid' || p.style === 'foam-liquid') {
+          p.vy += 140 * dt;
+        }
+        p.life -= p.decay * dt;
+
+        // Splash / blanket on fire tray base
+        if (p.y >= fireBaseY - 10 * s && Math.abs(p.x - fireX) < fireW * 0.65) {
+          p.vy *= -0.15;
+          p.vx *= 0.65;
+          p.size *= 1.03;
+        }
+
+        if (p.life <= 0) {
+          appState.ext.particles.splice(i, 1);
+          continue;
+        }
+
+        if (p.style === 'white-liquid' || p.style === 'wet-liquid') {
+          // Crisp White Liquid droplets & vapor stream (HFC-236fa & Wet Chemical)
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.9})`;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.size * 1.35, p.size * 0.75, Math.atan2(p.vy, p.vx), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.style === 'foam-liquid') {
+          // Frothy white AFFF foam bubbles
+          ctx.fillStyle = `rgba(240, 249, 255, ${p.life * 0.88})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(186, 230, 253, ${p.life * 0.6})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        } else {
+          // Dry Chemical dense powder cloud
+          ctx.fillStyle = `rgba(248, 250, 252, ${p.life * 0.72})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 1.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPassOverlays(L) {
+      const { s, pinX, pinY, leverX, leverY, fireX, fireBaseY, fireW } = L;
+      const pulse = 0.75 + Math.sin(appState.time * 6) * 0.25;
+
+      ctx.save();
+      if (appState.ext.step === 0) {
+        // Highlight Pin Hotspot
+        ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pinX + 18 * s, pinY, 20 * s, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('1. PULL PIN →', pinX - 10 * s, pinY - 32 * s);
+      } else if (appState.ext.step === 1) {
+        // Highlight Nozzle & Target Base of Fire
+        ctx.strokeStyle = appState.ext.aimOnBase ? '#22c55e' : `rgba(250, 204, 21, ${pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.ellipse(fireX, fireBaseY - 12 * s, fireW * 0.58, 22 * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = appState.ext.aimOnBase ? '#4ade80' : '#facc15';
+        ctx.font = '800 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('2. AIM AT BASE OF FIRE', fireX, fireBaseY + 26 * s);
+      } else if (appState.ext.step === 2) {
+        // Highlight Top Lever
+        ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(leverX, leverY, 22 * s, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('3. SQUEEZE LEVER ↓', leverX - 30 * s, leverY - 32 * s);
+      } else if (appState.ext.step === 3) {
+        // Draw Side-to-Side Sweep Arrows at Base of Fire
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(fireX - 75 * s, fireBaseY + 22 * s);
+        ctx.lineTo(fireX + 75 * s, fireBaseY + 22 * s);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('4. ← SWEEP SIDE TO SIDE →', fireX, fireBaseY + 38 * s);
+      }
+      ctx.restore();
+    }
+
+    function runExtAutoDemo(dt, L) {
+      const st = appState.ext;
+      if (st.step === 0) {
+        st.pinProgress = Math.min(1, st.pinProgress + dt * 1.8);
+        if (st.pinProgress >= 1) {
+          st.sealBroken = true;
+          st.step = 1;
+          st.autoDemo = false;
+          sound.playPinPull();
+          syncUI();
+        }
+      } else if (st.step === 1) {
+        const targetX = L.fireX + 45 * L.s;
+        const targetY = L.fireBaseY - 14 * L.s;
+        st.nozzlePos.x += (targetX - st.nozzlePos.x) * Math.min(1, dt * 6);
+        st.nozzlePos.y += (targetY - st.nozzlePos.y) * Math.min(1, dt * 6);
+        if (Math.hypot(targetX - st.nozzlePos.x, targetY - st.nozzlePos.y) < 10) {
+          st.step = 2;
+          st.autoDemo = false;
+          sound.playChime();
+          syncUI();
+        }
+      } else if (st.step === 2 || st.step === 3) {
+        if (!st.squeezing) {
+          st.squeezing = true;
+          sound.startSpray(st.modelKey);
+        }
+        // Sweep side to side automatically
+        st.nozzlePos.x = L.fireX + 20 * L.s + Math.sin(appState.time * 4.5) * 65 * L.s;
+        st.nozzlePos.y = L.fireBaseY - 14 * L.s;
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDERING MODULE 2: SMOKE DETECTOR DRAG-AND-TEST SIMULATION
+    // =========================================================================
+    function renderSmokeModule(dt) {
+      const cx = geom.w * 0.5;
+      const ceilY = 68;
+      const detY = ceilY + 36;
+
+      // Room Cross-Section Background
+      const bg = ctx.createLinearGradient(0, 0, 0, geom.h);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(0.84, '#1e293b');
+      bg.addColorStop(0.841, '#090d16');
+      bg.addColorStop(1, '#050811');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, geom.w, geom.h);
+
+      // Ceiling Slab
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, ceilY - 16, geom.w, 16);
+
+      // Radiating Red Alarm Waves if triggered
+      if (appState.smoke.alarmTriggered) {
+        for (let w = 0; w < 3; w++) {
+          const rad = ((appState.time * 130 + w * 65) % 210);
+          const alpha = Math.max(0, 1 - rad / 210);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 0.65})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, detY + 12, rad, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Draw Ceiling Photoelectric Smoke Detector (Matching smoke detector.png)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      // Upper mounting base cylinder
+      const topGrad = ctx.createLinearGradient(cx - 75, 0, cx + 75, 0);
+      topGrad.addColorStop(0, '#cbd5e1');
+      topGrad.addColorStop(0.35, '#ffffff');
+      topGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 74, ceilY, 148, 26, [0, 0, 14, 14]);
+      ctx.fill();
+
+      // Dark Mesh Smoke Entry Chamber
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 56, ceilY + 25, 112, 16);
+      // Mesh crosshatch lines
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      for (let mx = cx - 54; mx <= cx + 54; mx += 5) {
+        ctx.beginPath();
+        ctx.moveTo(mx, ceilY + 25);
+        ctx.lineTo(mx, ceilY + 41);
+        ctx.stroke();
+      }
+
+      // Lower Cap Disc
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 58, ceilY + 40, 116, 14, [4, 4, 16, 16]);
+      ctx.fill();
+
+      // Status LED Indicator on housing
+      const ledFlash = appState.smoke.alarmTriggered
+        ? (Math.sin(appState.time * 24) > 0)
+        : (Math.sin(appState.time * 2.5) > 0.85);
+
+      ctx.fillStyle = appState.smoke.alarmTriggered
+        ? (ledFlash ? '#ff1e1e' : '#7f1d1d')
+        : (ledFlash ? '#22c55e' : '#14532d');
+      ctx.beginPath();
+      ctx.arc(cx, ceilY + 15, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (appState.smoke.alarmTriggered && ledFlash) {
+        const glow = ctx.createRadialGradient(cx, ceilY + 15, 2, cx, ceilY + 15, 36);
+        glow.addColorStop(0, 'rgba(239, 68, 68, 0.9)');
+        glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, ceilY + 15, 36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // Update & Draw Rising Smoke Plume from Draggable Fire Source
+      // -----------------------------------------------------------------------
+      const fPos = appState.smoke.firePos;
+      // Spawn rising smoke particles
+      if (Math.random() < 0.75) {
+        appState.smoke.particles.push({
+          x: fPos.x + (Math.random() - 0.5) * 24,
+          y: fPos.y - 26,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -65 - Math.random() * 45,
+          r: 10 + Math.random() * 10,
+          alpha: 0.55
+        });
+      }
+
+      let particlesInChamber = 0;
+      for (let i = appState.smoke.particles.length - 1; i >= 0; i--) {
+        const p = appState.smoke.particles[i];
+        p.x += p.vx * dt + Math.sin(appState.time * 3 + i) * 10 * dt;
+        p.y += p.vy * dt;
+        p.r += 14 * dt;
+        p.alpha -= 0.16 * dt;
+
+        // Check if particle enters detector chamber
+        if (Math.abs(p.x - cx) < 72 && Math.abs(p.y - (ceilY + 32)) < 28) {
+          particlesInChamber++;
+        }
+
+        if (p.alpha <= 0 || p.y < ceilY + 10) {
+          appState.smoke.particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.fillStyle = `rgba(148, 163, 184, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Compute smoke density inside chamber
+      const targetDensity = Math.min(1, particlesInChamber / 10);
+      appState.smoke.smokeDensity += (targetDensity - appState.smoke.smokeDensity) * Math.min(1, dt * 4);
+
+      if (appState.smoke.smokeDensity >= 0.65 && !appState.smoke.alarmTriggered) {
+        appState.smoke.alarmTriggered = true;
+        sound.startSmokeAlarm();
+      }
+      syncSmokeUI();
+
+      // -----------------------------------------------------------------------
+      // Draw Draggable Fire & Smoke Tray
+      // -----------------------------------------------------------------------
+      ctx.save();
+      // Dashed drag guide line up to detector
+      if (!appState.smoke.alarmTriggered) {
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(fPos.x, fPos.y - 35);
+        ctx.lineTo(cx, ceilY + 60);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Tray handle
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(fPos.x - 44, fPos.y - 6, 88, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Flame on tray
+      const flicker = Math.sin(appState.time * 14) * 5;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(fPos.x - 20, fPos.y - 6);
+      ctx.quadraticCurveTo(fPos.x, fPos.y - 44 - flicker, fPos.x + 20, fPos.y - 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(fPos.x - 10, fPos.y - 6);
+      ctx.quadraticCurveTo(fPos.x, fPos.y - 28 - flicker * 0.5, fPos.x + 10, fPos.y - 6);
+      ctx.fill();
+
+      // Label pill on draggable tray
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('↕ DRAG SMOKE TO DETECTOR', fPos.x, fPos.y + 32);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. RENDERING MODULE 3: EMERGENCY LIGHT & CIRCUIT BREAKER
+    // =========================================================================
+    function getEmergHitboxes() {
+      const breakerBox = {
+        x: geom.w * 0.24 - 62,
+        y: geom.h * 0.44 - 88,
+        w: 124,
+        h: 176
+      };
+      const unitBox = {
+        x: geom.w * 0.66 - 105,
+        y: geom.h * 0.46 - 55,
+        w: 210,
+        h: 125
+      };
+      return { breakerBox, unitBox };
+    }
+
+    function renderEmergencyLightModule() {
+      const isPowerOut = !appState.emerg.breakerOn;
+      const { breakerBox, unitBox } = getEmergHitboxes();
+
+      // Room Background: Bright when Breaker ON, Dark Power-Outage when Breaker OFF
+      ctx.fillStyle = isPowerOut ? '#050811' : '#1e293b';
+      ctx.fillRect(0, 0, geom.w, geom.h);
+
+      // Floor strip
+      ctx.fillStyle = isPowerOut ? '#02040a' : '#0f172a';
+      ctx.fillRect(0, geom.h * 0.84, geom.w, geom.h * 0.16);
+
+      // -----------------------------------------------------------------------
+      // 1. Wall-Mounted Circuit Breaker Box (Left)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(breakerBox.x, breakerBox.y, breakerBox.w, breakerBox.h, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAIN BREAKER', breakerBox.x + breakerBox.w / 2, breakerBox.y + 22);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9.5px Inter';
+      ctx.fillText('220V AC SUPPLY', breakerBox.x + breakerBox.w / 2, breakerBox.y + 35);
+
+      // Breaker Switch Slot
+      const swX = breakerBox.x + breakerBox.w / 2 - 22;
+      const swY = breakerBox.y + 52;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(swX, swY, 44, 78, 8);
+      ctx.fill();
+
+      // Toggle Lever Handle
+      const handleY = appState.emerg.breakerOn ? swY + 8 : swY + 42;
+      ctx.fillStyle = appState.emerg.breakerOn ? '#22c55e' : '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(swX + 5, handleY, 34, 28, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 10px Inter';
+      ctx.fillText(appState.emerg.breakerOn ? 'ON' : 'OFF', swX + 22, handleY + 18);
+
+      // Prompt below breaker
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 11px Inter';
+      ctx.fillText('CLICK BREAKER TO TOGGLE', breakerBox.x + breakerBox.w / 2, breakerBox.y + breakerBox.h + 22);
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // 2. Firefly FEL201L Rechargeable Emergency Lamp (Matching emergency light.jpg)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      const ux = unitBox.x;
+      const uy = unitBox.y;
+      const uw = unitBox.w;
+      const uh = unitBox.h;
+
+      // Top Carry Handle
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ux + uw * 0.35, uy);
+      ctx.lineTo(ux + uw * 0.35, uy - 16);
+      ctx.lineTo(ux + uw * 0.65, uy - 16);
+      ctx.lineTo(ux + uw * 0.65, uy);
+      ctx.stroke();
+
+      // Twin Round LED Flood Lamp Heads on Top
+      const leftHead = { x: ux + uw * 0.24, y: uy - 34 };
+      const rightHead = { x: ux + uw * 0.76, y: uy - 34 };
+
+      [leftHead, rightHead].forEach(head => {
+        // Neck stem
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(head.x - 8, head.y + 22, 16, 14);
+
+        // Outer white lamp housing
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner chrome reflector dish
+        ctx.fillStyle = isPowerOut ? '#fef9c3' : '#475569';
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 23, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Multi-LED emitter cluster dots
+        ctx.fillStyle = isPowerOut ? '#ffffff' : '#cbd5e1';
+        for (let r = -1; r <= 1; r++) {
+          for (let c = -1; c <= 1; c++) {
+            ctx.beginPath();
+            ctx.arc(head.x + c * 6, head.y + r * 6, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      // Bright Conical Illumination Beams when Breaker is OFF!
+      if (isPowerOut) {
+        [leftHead, rightHead].forEach(head => {
+          const beamGrad = ctx.createRadialGradient(head.x, head.y, 12, head.x, head.y + 110, 220);
+          beamGrad.addColorStop(0, 'rgba(254, 252, 232, 0.78)');
+          beamGrad.addColorStop(0.45, 'rgba(254, 249, 195, 0.26)');
+          beamGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(head.x - 24, head.y);
+          ctx.lineTo(head.x - 135, geom.h * 0.85);
+          ctx.lineTo(head.x + 135, geom.h * 0.85);
+          ctx.lineTo(head.x + 24, head.y);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
+      // Main White Rectangular Metal Housing
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(ux, uy, uw, uh, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Right-hand Orange & White Firefly Control Panel
+      const px = ux + uw * 0.54;
+      const py = uy + 10;
+      const pw = uw * 0.41;
+      const ph = uh - 20;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px + 4, py + 4, pw - 8, 22);
+      ctx.fillStyle = '#ea580c';
+      ctx.font = '900 10px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIREFLY', px + pw / 2, py + 15);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '800 7px Inter';
+      ctx.fillText('INDICATOR FEL201L', px + pw / 2, py + 23);
+
+      // Charge (Red) & Power (Green) LED Box
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px + 8, py + 31, pw - 16, 20);
+      // Red Charge LED
+      ctx.fillStyle = !isPowerOut ? '#ef4444' : '#7f1d1d';
+      ctx.beginPath();
+      ctx.arc(px + 22, py + 39, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Green Power LED
+      ctx.fillStyle = !isPowerOut ? '#22c55e' : '#14532d';
+      ctx.beginPath();
+      ctx.arc(px + pw - 22, py + 39, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 5.5px Inter';
+      ctx.fillText('CHARGE      POWER', px + pw / 2, py + 48);
+
+      // Rocker Switch Visuals
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px + 8, py + 56, pw - 16, 16);
+      ctx.fillRect(px + 8, py + 76, pw - 16, 16);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 6.5px Inter';
+      ctx.fillText('RIGHT: ON', px + pw / 2, py + 66);
+      ctx.fillText('LEFT: ON', px + pw / 2, py + 86);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. RENDERING MODULE 4: ALARM BELL & MANUAL CALL POINT
+    // =========================================================================
+    function getBellHitboxes() {
+      const bellCenter = { x: geom.w * 0.36, y: geom.h * 0.48 };
+      const callPointBox = {
+        x: geom.w * 0.64 - 64,
+        y: geom.h * 0.50 - 64,
+        w: 128,
+        h: 128
+      };
+      return { bellCenter, callPointBox };
+    }
+
+    function renderAlarmBellModule(dt) {
+      const { bellCenter, callPointBox } = getBellHitboxes();
+      const ringing = appState.bell.pressed;
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, 0, geom.h);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, geom.w, geom.h);
+
+      // Animate call point button press depth
+      const targetPress = ringing ? 1 : 0;
+      appState.bell.pressAnim += (targetPress - appState.bell.pressAnim) * Math.min(1, dt * 18);
+
+      // -----------------------------------------------------------------------
+      // 1. Red 4" 100mm 220VAC Fire Alarm Bell (Matching alarm bell.png)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      let shakeX = 0;
+      let shakeY = 0;
+      let shakeRot = 0;
+
+      if (ringing) {
+        shakeX = Math.sin(appState.time * 75) * 6;
+        shakeY = Math.cos(appState.time * 62) * 3;
+        shakeRot = Math.sin(appState.time * 70) * 0.06;
+
+        // Radiating red sound waves around bell
+        for (let r = 0; r < 3; r++) {
+          const waveRad = 96 + ((appState.time * 160 + r * 55) % 130);
+          const alpha = Math.max(0, 1 - (waveRad - 96) / 130);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 0.7})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bellCenter.x, bellCenter.y, waveRad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.translate(bellCenter.x + shakeX, bellCenter.y + shakeY);
+      ctx.rotate(shakeRot);
+
+      // Outer Mounting Flange Ring
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.arc(0, 0, 96, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3 Mounting Ear Lugs
+      [-Math.PI / 2, Math.PI * 0.85, Math.PI * 0.15].forEach(ang => {
+        const lx = Math.cos(ang) * 98;
+        const ly = Math.sin(ang) * 98;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Main Glossy Red Dome Gong
+      const gongGrad = ctx.createRadialGradient(-26, -28, 12, 0, 0, 86);
+      gongGrad.addColorStop(0, '#fca5a5');
+      gongGrad.addColorStop(0.25, '#ef4444');
+      gongGrad.addColorStop(0.75, '#dc2626');
+      gongGrad.addColorStop(1, '#7f1d1d');
+
+      ctx.fillStyle = gongGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 86, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Center Black Circular Spec Ring ("ALARM BELL • 4" 100mm 220VAC 50/60Hz")
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(0, 0, 31, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 6.5px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('ALARM BELL', 0, -17);
+      ctx.font = '700 5.5px Inter';
+      ctx.fillText('4" 100mm 220VAC', 0, 22);
+
+      // Center Chrome Bolt Nut
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // 2. Red Square Manual Call Point ("FIRE / PRESS HERE")
+      // -----------------------------------------------------------------------
+      ctx.save();
+      const { x, y, w, h } = callPointBox;
+
+      // Drop shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 6, w, h, 8);
+      ctx.fill();
+
+      // Red Square Housing
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top "FIRE" Label
+      ctx.fillStyle = '#111827';
+      ctx.font = '900 13px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIRE', x + w / 2, y + 32);
+
+      // Black Interactive Push-Button Plate ("PRESS HERE")
+      const inset = appState.bell.pressAnim * 5;
+      const btnX = x + 18 + inset * 0.5;
+      const btnY = y + 48 + inset * 0.5;
+      const btnW = w - 36 - inset;
+      const btnH = 56 - inset;
+
+      ctx.fillStyle = ringing ? '#090d16' : '#18181b';
+      ctx.strokeStyle = ringing ? '#facc15' : '#52525b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(btnX, btnY, btnW, btnH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // White Center Dot & Arrows + "PRESS HERE"
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(btnX + btnW / 2, btnY + 22, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '800 9.5px Inter';
+      ctx.fillText('→  •  ←', btnX + btnW / 2, btnY + 25);
+      ctx.fillText(ringing ? 'ACTIVATED!' : 'PRESS HERE', btnX + btnW / 2, btnY + 44);
+
+      // Prompt below Call Point
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 11px Inter';
+      ctx.fillText(ringing ? 'BELL SHAKING & RINGING!' : 'CLICK "PRESS HERE" TO RING BELL', x + w / 2, y + h + 24);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. POINTER / TOUCH INTERACTION HANDLERS
+    // =========================================================================
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function handlePointerDown(e) {
+      sound.ensureContext();
+      const pos = getCanvasCoords(e);
+      appState.pointer.x = pos.x;
+      appState.pointer.y = pos.y;
+      appState.pointer.down = true;
+
+      if (appState.activeModule === 0) {
+        const L = getExtLayout();
+        // Check Pin Click / Drag
+        if (appState.ext.step === 0 && Math.hypot(pos.x - (L.pinX + 16 * L.s), pos.y - L.pinY) < 42 * L.s) {
+          appState.pointer.dragTarget = 'pin';
+          return;
+        }
+        // Check Top Lever Click / Hold
+        if ((appState.ext.step === 2 || appState.ext.step === 3) && Math.hypot(pos.x - L.leverX, pos.y - L.leverY) < 48 * L.s) {
+          appState.pointer.dragTarget = 'lever';
+          appState.ext.squeezing = true;
+          sound.startSpray(appState.ext.modelKey);
+          return;
+        }
+        // Check Nozzle Drag
+        if (appState.ext.step >= 1 && appState.ext.step <= 3) {
+          appState.pointer.dragTarget = 'nozzle';
+          // In step 3, dragging the nozzle also keeps squeezing active so single-finger touch works effortlessly!
+          if (appState.ext.step === 3) {
+            appState.ext.squeezing = true;
+            sound.startSpray(appState.ext.modelKey);
+          }
+          appState.ext.nozzlePos.x = pos.x;
+          appState.ext.nozzlePos.y = pos.y;
+        }
+      } else if (appState.activeModule === 1) {
+        // Smoke Detector: Drag Fire Tray
+        const fPos = appState.smoke.firePos;
+        if (Math.hypot(pos.x - fPos.x, pos.y - fPos.y) < 70) {
+          appState.pointer.dragTarget = 'smokeFire';
+        }
+      } else if (appState.activeModule === 2) {
+        // Emergency Light: Toggle Breaker Switch
+        const { breakerBox } = getEmergHitboxes();
+        if (pos.x >= breakerBox.x && pos.x <= breakerBox.x + breakerBox.w &&
+            pos.y >= breakerBox.y && pos.y <= breakerBox.y + breakerBox.h) {
+          appState.emerg.breakerOn = !appState.emerg.breakerOn;
+          sound.playSwitchClick(appState.emerg.breakerOn);
+          syncEmergencyLightUI();
+        }
+      } else if (appState.activeModule === 3) {
+        // Alarm Bell: Press Manual Call Point
+        const { callPointBox } = getBellHitboxes();
+        if (pos.x >= callPointBox.x && pos.x <= callPointBox.x + callPointBox.w &&
+            pos.y >= callPointBox.y && pos.y <= callPointBox.y + callPointBox.h) {
+          appState.bell.pressed = !appState.bell.pressed;
+          sound.playSwitchClick(appState.bell.pressed);
+          if (appState.bell.pressed) {
+            sound.startBellAlarm();
+          } else {
+            sound.stopBellAlarm();
+          }
+          syncAlarmBellUI();
+        }
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!appState.pointer.down) return;
+      const pos = getCanvasCoords(e);
+      appState.pointer.x = pos.x;
+      appState.pointer.y = pos.y;
+
+      if (appState.activeModule === 0) {
+        const L = getExtLayout();
+        if (appState.pointer.dragTarget === 'pin') {
+          const pullDelta = Math.max(0, pos.x - (L.cx + 16 * L.s));
+          appState.ext.pinProgress = Math.min(1, pullDelta / (65 * L.s));
+          if (appState.ext.pinProgress >= 0.85) {
+            appState.ext.pinProgress = 1;
+            appState.ext.sealBroken = true;
+            appState.ext.step = 1;
+            appState.pointer.dragTarget = null;
+            sound.playPinPull();
+            syncUI();
+          }
+        } else if (appState.pointer.dragTarget === 'nozzle') {
+          appState.ext.nozzlePos.x = Math.max(40, Math.min(geom.w - 40, pos.x));
+          appState.ext.nozzlePos.y = Math.max(70, Math.min(geom.h - 55, pos.y));
+        }
+      } else if (appState.activeModule === 1 && appState.pointer.dragTarget === 'smokeFire') {
+        appState.smoke.firePos.x = Math.max(60, Math.min(geom.w - 60, pos.x));
+        appState.smoke.firePos.y = Math.max(155, Math.min(geom.h - 70, pos.y));
+      }
+    }
+
+    function handlePointerUp() {
+      if (appState.activeModule === 0) {
+        if (appState.pointer.dragTarget === 'pin' && appState.ext.pinProgress < 0.85) {
+          // Clicking pin also completes pull cleanly
+          appState.ext.pinProgress = 1;
+          appState.ext.sealBroken = true;
+          appState.ext.step = 1;
+          sound.playPinPull();
+          syncUI();
+        }
+        if (appState.ext.squeezing && !appState.ext.autoDemo) {
+          appState.ext.squeezing = false;
+          sound.stopSpray();
+        }
+      }
+      appState.pointer.down = false;
+      appState.pointer.dragTarget = null;
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+    window.addEventListener('touchmove', (e) => { if (appState.pointer.down) { e.preventDefault(); handlePointerMove(e); } }, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    // =========================================================================
+    // 11. BUTTON EVENT BINDINGS
+    // =========================================================================
+    document.querySelectorAll('.module-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.stopAllContinuous();
+        appState.activeModule = Number(btn.dataset.module);
+        syncUI();
+      });
+    });
+
+    document.querySelectorAll('.ext-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        resetExtinguisher(btn.dataset.ext);
+      });
+    });
+
+    function resetExtinguisher(modelKey = appState.ext.modelKey) {
+      sound.stopSpray();
+      appState.ext.modelKey = modelKey;
+      appState.ext.step = 0;
+      appState.ext.pinProgress = 0;
+      appState.ext.sealBroken = false;
+      appState.ext.nozzleInitialized = false;
+      appState.ext.aimOnBase = false;
+      appState.ext.squeezing = false;
+      appState.ext.leverPress = 0;
+      appState.ext.sweepMinX = Infinity;
+      appState.ext.sweepMaxX = -Infinity;
+      appState.ext.fireHealth = 1.0;
+      appState.ext.autoDemo = false;
+      appState.ext.particles = [];
+      resizeCanvas();
+      syncUI();
+    }
+
+    function resetCurrentModule() {
+      sound.stopAllContinuous();
+      if (appState.activeModule === 0) {
+        resetExtinguisher();
+      } else if (appState.activeModule === 1) {
+        appState.smoke.firePos = { x: geom.w * 0.5, y: geom.h * 0.78 };
+        appState.smoke.smokeDensity = 0;
+        appState.smoke.alarmTriggered = false;
+        appState.smoke.particles = [];
+      } else if (appState.activeModule === 2) {
+        appState.emerg.breakerOn = true;
+      } else if (appState.activeModule === 3) {
+        appState.bell.pressed = false;
+        appState.bell.pressAnim = 0;
+      }
+      syncUI();
+    }
+
+    document.getElementById('globalResetBtn').addEventListener('click', resetCurrentModule);
+
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      const on = sound.toggle();
+      document.getElementById('audioIcon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('audioText').textContent = on ? 'Sound On' : 'Muted';
+    });
+
+    autoDemoStepBtn.addEventListener('click', () => {
+      sound.ensureContext();
+      if (appState.activeModule === 0) {
+        appState.ext.autoDemo = true;
+      } else if (appState.activeModule === 1) {
+        appState.smoke.firePos = { x: geom.w * 0.5, y: 175 };
+      }
+    });
+
+    // Primary Action Button (Supports Press-and-Hold Squeeze for Extinguisher)
+    primaryActionBtn.addEventListener('mousedown', () => {
+      sound.ensureContext();
+      if (appState.activeModule === 0) {
+        const L = getExtLayout();
+        if (appState.ext.step === 0) {
+          appState.ext.pinProgress = 1;
+          appState.ext.sealBroken = true;
+          appState.ext.step = 1;
+          sound.playPinPull();
+          syncUI();
+        } else if (appState.ext.step === 1) {
+          appState.ext.nozzlePos = { x: L.fireX + 45 * L.s, y: L.fireBaseY - 14 * L.s };
+          appState.ext.step = 2;
+          sound.playChime();
+          syncUI();
+        } else if (appState.ext.step === 2 || appState.ext.step === 3) {
+          appState.ext.squeezing = true;
+          appState.ext.autoDemo = true;
+          sound.startSpray(appState.ext.modelKey);
+        } else if (appState.ext.step >= 4) {
+          resetExtinguisher();
+        }
+      } else if (appState.activeModule === 1) {
+        if (appState.smoke.alarmTriggered) {
+          resetCurrentModule();
+        } else {
+          appState.smoke.firePos = { x: geom.w * 0.5, y: 175 };
+        }
+      } else if (appState.activeModule === 2) {
+        appState.emerg.breakerOn = !appState.emerg.breakerOn;
+        sound.playSwitchClick(appState.emerg.breakerOn);
+        syncEmergencyLightUI();
+      } else if (appState.activeModule === 3) {
+        appState.bell.pressed = !appState.bell.pressed;
+        sound.playSwitchClick(appState.bell.pressed);
+        if (appState.bell.pressed) sound.startBellAlarm();
+        else sound.stopBellAlarm();
+        syncAlarmBellUI();
+      }
+    });
+
+    primaryActionBtn.addEventListener('mouseup', () => {
+      if (appState.activeModule === 0 && appState.ext.squeezing) {
+        appState.ext.squeezing = false;
+        appState.ext.autoDemo = false;
+        sound.stopSpray();
+      }
+    });
+
+    primaryActionBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      primaryActionBtn.dispatchEvent(new MouseEvent('mousedown'));
+    }, { passive: false });
+
+    primaryActionBtn.addEventListener('touchend', () => {
+      primaryActionBtn.dispatchEvent(new MouseEvent('mouseup'));
+    });
+
+    // =========================================================================
+    // 12. MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTimestamp = 0;
+
+    function animate(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+      lastTimestamp = timestamp;
+      appState.time += dt;
+
+      ctx.clearRect(0, 0, geom.w, geom.h);
+
+      if (appState.activeModule === 0) {
+        renderExtinguisherModule(dt);
+      } else if (appState.activeModule === 1) {
+        renderSmokeModule(dt);
+      } else if (appState.activeModule === 2) {
+        renderEmergencyLightModule();
+      } else if (appState.activeModule === 3) {
+        renderAlarmBellModule(dt);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = () => {
+      resizeCanvas();
+      syncUI();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
