@@ -106,13 +106,6 @@ if (!calm) sections.forEach(section => gsap.from(section.querySelectorAll(".reve
   scrollTrigger: { trigger: section, start: "top 70%", once: true }
 }));
 
-// No server yet: the form opens the visitor's email app with the message filled in
-document.getElementById("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = id => document.getElementById(id).value;
-  const body = `${v("message")}\n\nFrom: ${v("name")} (${v("email")})`;
-  location.href = `mailto:crg.rgc.sales@gmail.com?subject=${encodeURIComponent(v("subject"))}&body=${encodeURIComponent(body)}`;
-});
 
 // Team slider: moves one card every 3 seconds, and the arrows move it by hand
 const track = document.getElementById("track");
@@ -139,3 +132,48 @@ document.getElementById("next").addEventListener("click", () => { slide(1); star
 slider.addEventListener("focusin", stop);
 slider.addEventListener("focusout", start);
 start();
+
+// Contact form: send without leaving the page, then show the result in a pop-up
+document.body.insertAdjacentHTML("beforeend", `
+  <div class="modal fade" id="sent-popup" tabindex="-1" aria-labelledby="sent-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+      <i id="sent-icon" style="font-size:3.5rem"></i>
+      <h2 id="sent-title" class="h4 mt-3"></h2>
+      <p id="sent-text"></p>
+      <button type="button" class="btn btn-fire" data-bs-dismiss="modal">OK</button>
+    </div></div>
+  </div>`);
+
+function popup(ok, title, text) {
+  document.getElementById("sent-icon").className = ok ? "bi bi-check-circle-fill text-success" : "bi bi-exclamation-circle-fill text-danger";
+  document.getElementById("sent-title").textContent = title;
+  document.getElementById("sent-text").textContent = text;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("sent-popup")).show();
+}
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target;
+  const button = form.querySelector('[type="submit"], button');
+  button.disabled = true;
+  button.textContent = "Sending...";
+  try {
+    const response = await fetch("https://formsubmit.co/ajax/crg.rgc.sales@gmail.com", {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(form),
+      signal: AbortSignal.timeout(20000)   // give up after 20 seconds instead of waiting forever
+    });
+    const result = await response.json();
+    if (String(result.success) === "true") {
+      popup(true, "Message sent!", "Thank you for contacting CRG Fire Protection. We will get back to you soon.");
+      form.reset();
+    } else {
+      popup(false, "Message not sent", result.message || "Please try again later.");
+    }
+  } catch (error) {
+    popup(false, "Message not sent", "Please check your connection, or call us at 0967 559 0089.");
+  }
+  button.disabled = false;
+  button.textContent = "Send message";
+});

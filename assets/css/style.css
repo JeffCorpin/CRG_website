@@ -100,3 +100,11 @@ address a{text-underline-offset:3px}
 .catalog-img{display:block;width:100%;height:320px;object-fit:contain}
 .catalog-img.tile{height:240px;background:#fff;border-radius:8px;padding:12px}
 
+/* Contact details */
+.contact-list{list-style:none;padding:0;margin:0 0 1.25rem}
+.contact-list li{display:flex;align-items:center;gap:.85rem;padding:.75rem;margin-bottom:.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px}
+.contact-list i{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--red)}
+.contact-list small{display:block;color:var(--green);font-weight:600}
+.contact-list div{min-width:0;overflow-wrap:anywhere}
+.contact-list a{text-decoration:none}
+.contact-list a:hover{text-decoration:underline}

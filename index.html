@@ -86,14 +86,24 @@
 
 <section id="contact"><div class="container"><div class="row g-4">
   <div class="col-lg-4"><h2 class="reveal">Contact us</h2>
-    <address class="reveal"><strong>CRG Fire Protection Product Trading</strong><br>Lapu-Lapu City, Cebu, Philippines<br>
-    <a href="tel:+639675590089">0967 559 0089</a><br><a href="mailto:crg.rgc.sales@gmail.com">crg.rgc.sales@gmail.com</a></address>
-    <a class="btn btn-outline-light reveal" href="https://www.facebook.com/YOUR_PAGE" target="_blank" rel="noopener"><i class="bi bi-facebook"></i> Facebook</a>
-    <a class="btn btn-outline-light reveal" href="viber://chat?number=%2B639675590089"><i class="bi bi-telephone"></i> Viber</a>
+    <p class="reveal"><strong>CRG Fire Protection Product Trading</strong></p>
+    <ul class="contact-list reveal">
+      <li><i class="bi bi-geo-alt-fill"></i><div><small>Location</small>Lapu-Lapu City, Cebu, Philippines</div></li>
+      <li><i class="bi bi-telephone-fill"></i><div><small>Contact number</small><a href="tel:+639675590089">0967 559 0089</a></div></li>
+      <li><i class="bi bi-envelope-fill"></i><div><small>Email</small><a href="mailto:crg.rgc.sales@gmail.com">crg.rgc.sales@gmail.com</a></div></li>
+    </ul>
+    <a class="btn btn-outline-light reveal" href="https://www.facebook.com/share/1EwVHG2s4v/" target="_blank" rel="noopener"><i class="bi bi-facebook"></i> Facebook</a>
+    <a class="btn btn-outline-light reveal" href="viber://chat?number=%2B639675590089"><i class="bi bi-chat-dots-fill"></i> Viber</a>
   </div>
-  <div class="col-lg-6"><form id="form" class="row g-3 reveal"><div class="col-sm-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" type="text" required></div><div class="col-sm-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" required></div><div class="col-12"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" type="text" required></div>
-    <div class="col-12"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" rows="4" required></textarea></div>
-    <div class="col-12"><button class="btn btn-fire">Open email to send</button></div>
+  <div class="col-lg-6"><form id="form" class="row g-3 reveal" action="https://formsubmit.co/crg.rgc.sales@gmail.com" method="POST" target="_blank">
+    <input type="hidden" name="_subject" value="New website inquiry">
+    <input type="hidden" name="_template" value="table">
+    <div class="col-sm-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" type="text" required></div>
+    <div class="col-sm-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" required></div>
+    <div class="col-12"><label class="form-label" for="phone">Contact Number</label><input class="form-control" id="phone" name="contact_number" type="tel" required></div>
+    <div class="col-12"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" name="subject" type="text" required></div>
+    <div class="col-12"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" name="message" rows="4" required></textarea></div>
+    <div class="col-12"><button type="submit" class="btn btn-fire">Send message</button></div>
   </form></div>
 </div></div></section>
 </main>
