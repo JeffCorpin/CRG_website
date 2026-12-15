@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -673,6 +674,8 @@
         }
       });
 
+      primaryActionBtn.style.display = '';
+
       // Show/Hide Extinguisher sub-controls
       extSubControls.style.display = appState.activeModule === 0 ? 'flex' : 'none';
 
@@ -814,7 +817,7 @@
         : 'Drag the Fire & Smoke Source Under the Ceiling Detector';
       hudSubtitle.textContent = triggered
         ? 'Photoelectric chamber sensed smoke particles and triggered the red LED alarm.'
-        : 'Drag the burning smoke tray upward so rising smoke enters the detector mesh.';
+        : 'Drag the fire from the right side to just under the detector.';
       hudStatusTag.textContent = triggered ? 'RED LED ALARM' : 'STANDBY';
 
       telemetryLabel.textContent = 'Chamber Smoke:';
@@ -824,8 +827,9 @@
       telemetryValue.textContent = pct + '%';
       telemetryValue.className = triggered ? 'text-xs font-extrabold text-red-400' : 'text-xs font-extrabold text-amber-400';
 
-      autoDemoStepBtn.style.display = !triggered ? 'inline-flex' : 'none';
-      primaryActionBtn.textContent = triggered ? 'Reset Detector ↺' : 'Move Smoke Up ↑';
+      autoDemoStepBtn.style.display = 'none';
+      primaryActionBtn.style.display = triggered ? '' : 'none';
+      primaryActionBtn.textContent = 'Reset Detector ↺';
 
       specTitle.textContent = 'Ceiling Photoelectric Smoke Detector';
       specStatusPill.textContent = triggered ? 'ALARM TRIGGERED' : 'Normal Standby';
@@ -984,7 +988,7 @@
         appState.ext.nozzleInitialized = true;
       }
       if (!appState.smoke.initialized) {
-        appState.smoke.firePos = { x: geom.w * 0.5, y: geom.h * 0.78 };
+        appState.smoke.firePos = { x: Math.min(geom.w * 0.82, geom.w - 100), y: geom.h * 0.78 };
         appState.smoke.initialized = true;
       }
     }
@@ -1895,7 +1899,7 @@
       ctx.fillStyle = '#facc15';
       ctx.font = '800 11px Inter';
       ctx.textAlign = 'center';
-      ctx.fillText('↕ DRAG SMOKE TO DETECTOR', fPos.x, fPos.y + 32);
+      ctx.fillText('← DRAG ME TO DETECTOR', fPos.x, fPos.y + 32);
       ctx.restore();
     }
 
@@ -2457,7 +2461,7 @@
       if (appState.activeModule === 0) {
         resetExtinguisher();
       } else if (appState.activeModule === 1) {
-        appState.smoke.firePos = { x: geom.w * 0.5, y: geom.h * 0.78 };
+        appState.smoke.firePos = { x: Math.min(geom.w * 0.82, geom.w - 100), y: geom.h * 0.78 };
         appState.smoke.smokeDensity = 0;
         appState.smoke.alarmTriggered = false;
         appState.smoke.particles = [];

@@ -77,18 +77,19 @@ address a{text-underline-offset:3px}
 @media (max-height:760px){#products{--ext:24svh} .item p,.device p{display:none}}
 @media (max-height:760px) and (max-width:991.98px){#products{--ext:14svh}}
 
-/* Team slider: 4 cards on desktop, 2 on tablet, 1 on phones */
-#track{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#track::-webkit-scrollbar{display:none}
-.member{flex:0 0 calc((100% - 3rem)/4);height:auto;scroll-snap-align:start;text-align:center;padding:.75rem}
-.member img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:.75rem}
+/* Team carousel: cards travel in a circle like carousel horses (positions are set by script.js) */
+#track{position:relative;height:420px;touch-action:pan-y}
+.member{position:absolute;bottom:40px;left:50%;width:200px;height:auto;margin-left:-100px;padding:.75rem;text-align:center;background:#141a17}
+.member img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--green);margin-bottom:.6rem}
 .member h3{color:#fff;font-size:.85rem}
 .member p{color:var(--green)}
-.arrows{display:flex;justify-content:center;gap:1rem;margin-top:1.25rem}
+.member::before,.member::after{content:"";position:absolute;left:50%;width:5px;height:34px;margin-left:-2.5px;background:linear-gradient(90deg,#8a6420,#ffe29a,#8a6420)}
+.member::before{bottom:100%}
+.member::after{top:100%}
+.arrows{display:flex;justify-content:center;gap:1rem;margin-top:.5rem}
 .arrows button{width:48px;height:48px;border-radius:50%;border:1px solid #fff6;background:transparent;color:#fff}
 .arrows button:hover{background:var(--red);border-color:var(--red)}
-@media (max-width:991.98px){.member{flex-basis:calc((100% - 1rem)/2)}}
-@media (max-width:575.98px){.member{flex-basis:100%}}
+@media (max-width:575.98px){#track{height:350px}.member{width:150px;margin-left:-75px}.member h3{font-size:.72rem}}
 
 .view{font-size:.75rem;padding:.2rem 1rem}
 /* product.html */
@@ -100,6 +101,7 @@ address a{text-underline-offset:3px}
 .catalog-img{display:block;width:100%;height:320px;object-fit:contain}
 .catalog-img.tile{height:240px;background:#fff;border-radius:8px;padding:12px}
 
+
 /* Contact details */
 .contact-list{list-style:none;padding:0;margin:0 0 1.25rem}
 .contact-list li{display:flex;align-items:center;gap:.85rem;padding:.75rem;margin-bottom:.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px}
@@ -108,3 +110,15 @@ address a{text-underline-offset:3px}
 .contact-list div{min-width:0;overflow-wrap:anywhere}
 .contact-list a{text-decoration:none}
 .contact-list a:hover{text-decoration:underline}
+
+/* Footer: the right side stays free for the extinguisher */
+.site-footer{position:relative;z-index:2;padding:40px 0 20px;border-top:3px solid var(--red);font-size:.85rem;overflow-wrap:anywhere}
+.site-footer img{height:56px;margin-bottom:.5rem}
+.site-footer h2{font-size:1.1rem;margin-bottom:.5rem}
+.site-footer .copy{max-width:none;text-align:center}
+.site-footer h2::after{display:none}
+.site-footer a,.site-footer span{display:block;margin-bottom:.4rem;text-decoration:none}
+.site-footer a:hover{color:var(--green)}
+.site-footer .copy{margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);color:#aaa}
+.site-footer .row,.site-footer .copy{max-width:88%}
+@media (max-width:991.98px){.site-footer{padding-right:80px}.site-footer .row,.site-footer .copy{max-width:none}}

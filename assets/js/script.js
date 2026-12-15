@@ -107,31 +107,52 @@ if (!calm) sections.forEach(section => gsap.from(section.querySelectorAll(".reve
 }));
 
 
-// Team slider: moves one card every 3 seconds, and the arrows move it by hand
+// Team carousel: slowly turns in a circle while each card rides up and down
 const track = document.getElementById("track");
-const slider = track.parentElement;
+const members = [...track.querySelectorAll(".member")];
+const step = Math.PI * 2 / members.length;
+let angle = 0, target = 0, last = 0, hovering = false, resumeAt = 0, visible = false, startX = null;
 
-function slide(direction) {
-  const step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
-  const end = track.scrollWidth - track.clientWidth;
-  let target = track.scrollLeft + direction * step;
-  if (direction > 0 && track.scrollLeft >= end - 5) target = 0;   // wrap to the first card
-  if (direction < 0 && track.scrollLeft <= 5) target = end;       // wrap to the last card
-  track.scrollTo({ left: target, behavior: calm ? "auto" : "smooth" });
+function turn(time) {
+  const passed = Math.min(time - last, 50) / 1000;
+  last = time;
+  if (visible) {
+    if (!calm && !hovering && time > resumeAt) target -= passed * 0.15;   // speed: bigger is faster
+    angle += (target - angle) * Math.min(1, passed * 5);
+    const radius = Math.max(0, (track.clientWidth - members[0].offsetWidth) / 2);
+    members.forEach((card, i) => {
+      const a = i * step + angle;
+      const depth = (Math.cos(a) + 1) / 2;          // 1 = front, 0 = back
+      const x = Math.sin(a) * radius;
+      const bob = calm ? 0 : Math.sin(time / 600 + i * 1.6) * 12;
+      card.style.transform = `translate(${x}px, ${(depth - 1) * 70 + bob}px) scale(${0.55 + depth * 0.45})`;
+      card.style.zIndex = Math.round(depth * 100);
+      card.style.opacity = 0.25 + depth * 0.75;
+    });
+  }
+  requestAnimationFrame(turn);
 }
+new IntersectionObserver(entries => visible = entries[0].isIntersecting).observe(track);
+requestAnimationFrame(turn);
 
-let autoplay;
-const stop = () => clearInterval(autoplay);
-const start = () => { stop(); if (!calm) autoplay = setInterval(() => slide(1), 3000); };
-
-document.getElementById("prev").addEventListener("click", () => { slide(-1); start(); });
-document.getElementById("next").addEventListener("click", () => { slide(1); start(); });
-// Pause while someone is looking at or touching a card
-["pointerenter", "touchstart"].forEach(type => track.addEventListener(type, stop, { passive: true }));
-["pointerleave", "touchend"].forEach(type => track.addEventListener(type, start));
-slider.addEventListener("focusin", stop);
-slider.addEventListener("focusout", start);
-start();
+// Arrows and swipe move one person at a time, then the slow turning resumes
+function move(direction) {
+  target = (Math.round(target / step) - direction) * step;
+  resumeAt = performance.now() + 3000;
+}
+document.getElementById("prev").addEventListener("click", () => move(-1));
+document.getElementById("next").addEventListener("click", () => move(1));
+track.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") move(-1);
+  if (e.key === "ArrowRight") move(1);
+});
+track.addEventListener("pointerenter", e => hovering = e.pointerType === "mouse");
+track.addEventListener("pointerleave", () => hovering = false);
+track.addEventListener("pointerdown", e => startX = e.clientX);
+track.addEventListener("pointerup", e => {
+  if (startX !== null && Math.abs(e.clientX - startX) > 30) move(e.clientX < startX ? 1 : -1);
+  startX = null;
+});
 
 // Contact form: send without leaving the page, then show the result in a pop-up
 document.body.insertAdjacentHTML("beforeend", `
