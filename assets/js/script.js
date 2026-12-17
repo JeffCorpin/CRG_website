@@ -198,3 +198,52 @@ document.getElementById("form").addEventListener("submit", async e => {
   button.disabled = false;
   button.textContent = "Send message";
 });
+
+// About video: one screen that plays the 3 videos one after another and starts again
+const aboutVideo = document.getElementById("about-video");
+const playlist = ["assets/videos/fire_video1.mp4", "assets/videos/fire_video2.mp4", "assets/videos/fire_video3.mp4"];
+const dots = [...document.querySelectorAll(".about-dots button")];
+const soundHint = document.getElementById("about-sound");
+let clip = 0, onScreen = false, failed = 0, mutedByVisitor = false;
+
+// Try to play with sound. If the browser refuses (no tap yet), play muted until the first tap.
+function playClip() {
+  aboutVideo.play().catch(() => {
+    aboutVideo.muted = true;
+    soundHint.hidden = false;
+    aboutVideo.play().catch(() => {});
+  });
+}
+function soundOn() { aboutVideo.muted = false; mutedByVisitor = false; soundHint.hidden = true; }
+
+function loadClip(index) {
+  clip = (index + playlist.length) % playlist.length;
+  aboutVideo.src = playlist[clip];
+  dots.forEach((dot, i) => dot.classList.toggle("on", i === clip));
+  if (onScreen && !calm) playClip();
+}
+aboutVideo.addEventListener("ended", () => loadClip(clip + 1));
+aboutVideo.addEventListener("loadeddata", () => failed = 0);
+aboutVideo.addEventListener("error", () => {   // skip a file that is missing or cannot be played
+  console.warn("Video could not be played:", playlist[clip], "- check the file name and that it is an H.264 MP4");
+  if (++failed < playlist.length) loadClip(clip + 1);
+});
+dots.forEach((dot, i) => dot.addEventListener("click", () => loadClip(i)));
+dots[0].classList.add("on");
+
+// The first tap anywhere on the page turns the sound on. Tapping the video itself switches sound on or off.
+addEventListener("pointerdown", e => {
+  if (aboutVideo.muted && !mutedByVisitor && e.target !== aboutVideo && e.target !== soundHint) soundOn();
+});
+soundHint.addEventListener("click", soundOn);
+aboutVideo.addEventListener("click", () => {
+  if (aboutVideo.muted) soundOn();
+  else { aboutVideo.muted = true; mutedByVisitor = true; soundHint.hidden = false; }
+});
+
+if (calm) aboutVideo.controls = true;     // people who prefer less motion press play themselves
+new IntersectionObserver(entries => {      // play only while on screen
+  onScreen = entries[0].isIntersecting;
+  if (calm) return;
+  onScreen ? playClip() : aboutVideo.pause();
+}, { threshold: .3 }).observe(aboutVideo);

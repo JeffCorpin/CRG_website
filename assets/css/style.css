@@ -122,3 +122,11 @@ address a{text-underline-offset:3px}
 .site-footer .copy{margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);color:#aaa}
 .site-footer .row,.site-footer .copy{max-width:88%}
 @media (max-width:991.98px){.site-footer{padding-right:80px}.site-footer .row,.site-footer .copy{max-width:none}}
+
+/* About video: one 9:16 screen that plays the clips one after another */
+.about-player{display:flex;flex-direction:column;align-items:center;gap:.75rem}
+#about-video{height:min(66vh,520px);aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:2px solid var(--green);background:#111;cursor:pointer;box-shadow:0 0 40px rgba(25,180,92,.25)}
+.about-dots{display:flex;gap:.5rem}
+.about-dots button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.3)}
+.about-dots button.on{background:var(--red)}
+@media (max-width:991.98px){#about-video{height:auto;width:min(100%,240px)}}
