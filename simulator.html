@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -729,7 +728,7 @@
         {
           badge: 'A — AIM',
           title: 'Aim Nozzle at the Base of the Fire',
-          sub: 'Drag the black nozzle reticle onto the glowing target at the base of the flames.',
+          sub: 'Drag the black nozzle to the glowing circle, about 1 meter from the fire, and aim at the base.',
           tag: 'Step 2 of 4',
           btn: 'Aim at Base 🎯'
         },
@@ -789,7 +788,7 @@
       guideHeading.textContent = 'P.A.S.S. Operation Procedure';
       const passSteps = [
         { t: 'P — Pull the Pin', d: 'Pull the ring pin to break the yellow tamper seal.' },
-        { t: 'A — Aim at Base of Fire', d: 'Point the nozzle at the fuel base—not the flame tips.' },
+        { t: 'A — Aim at Base of Fire', d: 'From about 1 meter away, point the nozzle at the fuel base—not the flame tips.' },
         { t: 'S — Squeeze the Lever', d: `Depress the top handle to release ${m.agentLabel.toLowerCase()}.` },
         { t: 'S — Sweep Side to Side', d: 'Sweep horizontally across the base until fully out.' }
       ];
@@ -1017,8 +1016,10 @@
       const fireX = geom.w * 0.28;
       const fireBaseY = geom.h * 0.82;
       const fireW = 165 * s;
+      const standX = fireX + 150 * s;        // nozzle holding spot, about 1 meter from the fire
+      const standY = fireBaseY - 30 * s;
 
-      return { s, cx, baseY, cylW, cylH, cylTopY, valveY, pinX, pinY, leverX, leverY, hoseStart, fireX, fireBaseY, fireW };
+      return { standX, standY, s, cx, baseY, cylW, cylH, cylTopY, valveY, pinX, pinY, leverX, leverY, hoseStart, fireX, fireBaseY, fireW };
     }
 
     // =========================================================================
@@ -1077,10 +1078,8 @@
       }
 
       // Check Aim Lock on Fire Base
-      const dxBase = appState.ext.nozzlePos.x - L.fireX;
-      const dyBase = appState.ext.nozzlePos.y - (L.fireBaseY - 12 * L.s);
-      const distToBase = Math.hypot(dxBase, dyBase);
-      appState.ext.aimOnBase = distToBase < 125 * L.s;
+      const distToSpot = Math.hypot(appState.ext.nozzlePos.x - L.standX, appState.ext.nozzlePos.y - L.standY);
+      appState.ext.aimOnBase = distToSpot < 70 * L.s;
 
       if (appState.ext.step === 1 && appState.ext.aimOnBase && !appState.pointer.dragTarget) {
         appState.ext.step = 2;
@@ -1352,7 +1351,7 @@
       // Nozzle Grip & Discharge Tip pointing toward fire
       const angle = appState.ext.step === 0
         ? Math.PI * 0.52
-        : Math.atan2((L.fireBaseY - 12 * s) - tip.y, L.fireX - tip.x);
+        : Math.atan2((L.fireBaseY - 12 * s) - tip.y, (L.fireX + (tip.x - L.standX) * 1.2) - tip.x);
 
       ctx.translate(tip.x, tip.y);
       ctx.rotate(angle);
@@ -1522,7 +1521,7 @@
       // Emit new particles when squeezing
       if (appState.ext.squeezing && appState.ext.step >= 2) {
         const targetY = fireBaseY - 12 * s;
-        const angle = Math.atan2(targetY - tip.y, fireX - tip.x);
+        const angle = Math.atan2(targetY - tip.y, (fireX + (tip.x - L.standX) * 1.2) - tip.x);
         const count = model.dischargeStyle === 'dry-powder' ? 9 : 7;
 
         for (let i = 0; i < count; i++) {
@@ -1642,19 +1641,25 @@
         ctx.textAlign = 'center';
         ctx.fillText('1. PULL PIN →', pinX - 10 * s, pinY - 32 * s);
       } else if (appState.ext.step === 1) {
-        // Highlight Nozzle & Target Base of Fire
-        ctx.strokeStyle = appState.ext.aimOnBase ? '#22c55e' : `rgba(250, 204, 21, ${pulse})`;
+        // Show where to hold the nozzle (about 1 meter away) and what to aim at
+        const ok = appState.ext.aimOnBase;
+        ctx.strokeStyle = ok ? '#22c55e' : `rgba(250, 204, 21, ${pulse})`;
         ctx.lineWidth = 2.5;
         ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(L.standX, L.standY, 70 * s, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
         ctx.beginPath();
         ctx.ellipse(fireX, fireBaseY - 12 * s, fireW * 0.58, 22 * s, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = appState.ext.aimOnBase ? '#4ade80' : '#facc15';
+        ctx.fillStyle = ok ? '#4ade80' : '#facc15';
         ctx.font = '800 11px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('2. AIM AT BASE OF FIRE', fireX, fireBaseY + 26 * s);
+        ctx.fillText('2. DRAG NOZZLE HERE (≈ 1 METER)', L.standX, L.standY - 82 * s);
+        ctx.fillText('AIM AT BASE OF FIRE', fireX, fireBaseY + 26 * s);
       } else if (appState.ext.step === 2) {
         // Highlight Top Lever
         ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
@@ -1696,8 +1701,8 @@
           syncUI();
         }
       } else if (st.step === 1) {
-        const targetX = L.fireX + 45 * L.s;
-        const targetY = L.fireBaseY - 14 * L.s;
+        const targetX = L.standX;
+        const targetY = L.standY;
         st.nozzlePos.x += (targetX - st.nozzlePos.x) * Math.min(1, dt * 6);
         st.nozzlePos.y += (targetY - st.nozzlePos.y) * Math.min(1, dt * 6);
         if (Math.hypot(targetX - st.nozzlePos.x, targetY - st.nozzlePos.y) < 10) {
@@ -1712,8 +1717,8 @@
           sound.startSpray(st.modelKey);
         }
         // Sweep side to side automatically
-        st.nozzlePos.x = L.fireX + 20 * L.s + Math.sin(appState.time * 4.5) * 65 * L.s;
-        st.nozzlePos.y = L.fireBaseY - 14 * L.s;
+        st.nozzlePos.x = L.standX + Math.sin(appState.time * 4.5) * 45 * L.s;
+        st.nozzlePos.y = L.standY;
       }
     }
 
@@ -2503,7 +2508,7 @@
           sound.playPinPull();
           syncUI();
         } else if (appState.ext.step === 1) {
-          appState.ext.nozzlePos = { x: L.fireX + 45 * L.s, y: L.fireBaseY - 14 * L.s };
+          appState.ext.nozzlePos = { x: L.standX, y: L.standY };
           appState.ext.step = 2;
           sound.playChime();
           syncUI();
